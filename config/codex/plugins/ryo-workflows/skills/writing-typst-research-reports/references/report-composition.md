@@ -54,6 +54,7 @@ Apply paper and placement rules to the manuscript while preserving the dimension
 ## Page Composition
 
 Use the template's normal flow and automatic figure/table placement as the starting point.
+Keep short question boxes together with their headings and let the bibliography follow the template's normal page flow.
 If automatic placement moves a table ahead of its definitions or separates evidence from its introduction, use normal-flow placement where it restores the reading order.
 Judge existing deliberate section breaks in context; added forced page breaks are not a report-shortening strategy.
 To reduce whitespace, inspect figure height, unbreakable groups, table width, caption length, float behavior, and the order and amount of explanation together.
@@ -75,6 +76,7 @@ Distinguish notation-only changes from coordinate conversions; confirm conversio
 For presentation-only changes, compare scientific input bytes before and after and reconcile displayed values and selections with the saved source; hashes alone do not establish numerical correctness.
 Check page count and dimensions with `pdfinfo`, extract text with `pdftotext` for omissions and unresolved references, and render with `pdftoppm` or equivalent for visual inspection.
 Inspect at the intended reading size for text and tick legibility, legend correspondence, clipping, excessive whitespace, missing content, and figure/table placement.
+Check that rendered arguments sit outside subscripts and superscripts, that equation numbers clear the formulas, and that question boxes stay with their headings.
 Confirm required points, interval bounds, and zero lines in the rendered figure as well as the selected records.
 When placement changes can propagate to later pages, inspect every page; a successful compile or a first-page preview does not cover that effect.
 Validate affected standalone outputs through the figure workflow when figure changes affect them, keeping their labels and scientific information intact.

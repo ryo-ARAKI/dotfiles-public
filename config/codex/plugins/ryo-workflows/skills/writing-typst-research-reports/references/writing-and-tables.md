@@ -5,7 +5,9 @@
 For a follow-up, read the preceding report's questions, established findings, unresolved issues, quantities and notation, and level of explanation, then identify the answer added here.
 Inherit that context subject to the latest user instructions and authoritative definitions.
 Map each research question to the relevant established finding, additional result, conditional answer, and supporting figure or table.
-A short list of question/answer pairs can expose this correspondence when several questions motivate the report; choose the structure that serves the argument.
+Open each research theme with the question it addresses.
+Use the manuscript's question box or equivalent treatment when the user asks to make the questions prominent.
+For a proposed comparison, connect the prior study's observations and conditions to what the new comparison holds fixed, varies, and measures.
 For each comparison, connect the saved statistic definition, reference value, comparison objects and direction, condition range, and supporting evidence before phrasing the answer.
 State the conditions under which the answer holds and distinguish observed trends from interpretation.
 Compare like quantities and identify changes in method, reference, sampling, or conditions that limit a comparison.
@@ -64,9 +66,14 @@ Follow with a supported observation, such as “The results show that RMSE gener
 Cite the supporting figure or table explicitly from the body and adapt the opening and paragraph structure to the argument.
 Distinguish prior knowledge from what the new results establish.
 Use equations and algorithms for definitions and procedures, tables and captions for shared conditions, and the body for comparisons and interpretations.
+Introduce symbols in order of use.
+Lead a key equation with what is being defined or computed and how it is obtained, then explain how to read its value.
 Refer explicitly to the existing equation, algorithm, table, or caption instead of repeating its definitions, steps, or common conditions.
 Restate a condition or explain a formula in the body when it changes the comparison's meaning or supplies a non-obvious interpretive link.
-Remove repeated explanations, unnecessary negative statements, and internal processing detail that do not help assess the finding, keeping decisive values, definitions, and scientific qualifications explicit.
+Give each sentence one job and state the result, condition, or action directly.
+Use negation where it expresses a distinction that matters to the claim.
+Keep each essential condition where it is used and limit qualifications to cases that affect interpretation or reproduction.
+State a common observation resolution when it defines a comparison, and specify discretization or estimator settings when they affect interpretation or are needed to reproduce a reported result.
 Leave work history such as “we performed additional analysis” or “we reused existing results” out of the body when it does not change the meaning of the results.
 Treat TODOs and outline notes as working material, separate from this rule for report prose.
 For Japanese section headings, prefer noun phrases that describe the section's content.
@@ -75,12 +82,17 @@ Use one sentence per source line for natural language that you touch, including 
 Leave code, raw data, and multiline equations in their appropriate syntax and layout.
 Use mathematical notation for quantities and powers of ten where it improves reading.
 Keep quantity definitions, symbols, and units consistent across prose, equations, axes, legends, and captions.
+In Typst math, put a space between a symbol with a subscript or superscript and its parenthesized argument, as in `$Z_n (t)$`, `$p_n^f (z)$`, or `$D_"KL" (p parallel q)$`.
+Use call syntax for Typst functions such as `sqrt(x)`.
 When observation duration is the question's axis, use time after confirming the saved-sample interval and count/index/endpoint convention; retain sample count when count itself is the question.
 For coefficients in theoretical formulas, use suitable general symbols after checking the assumptions and statistical denominators; state the current sample size separately as an experimental condition.
 Notation-only changes preserve numerical values and scientific meaning.
 Check that prose names for methods explain the relevant distinction rather than exposing opaque internal identifiers or implying unwarranted exactness.
 
 Keep reader-facing conditions and method distinctions visible.
+Check borrowed claims against the relevant equation, table, or panel in the primary source, including sign and normalization conventions.
+Record the exact source version in a Typst comment or existing provenance note when the printed citation and locator suffice or the user requests that placement.
+Explain source differences that affect interpretation and include required figure credits.
 Move commit hashes, run IDs, internal paths, and implementation identifiers that do not help the argument into comments or existing tracking records while preserving working lookups, assertions, and provenance links.
 Use the existing recording mechanism rather than adding a visible reproducibility appendix by default.
 
