@@ -28,7 +28,6 @@ State conclusion-changing exceptions briefly or narrow the claim to the supporte
 Select qualifications by their relevance to the research question and effect on the claim, keeping necessary limitations close to that claim rather than listing generic unverified properties.
 Omitting detail from the body does not remove saved values or verification evidence.
 Replace “it depends on conditions” with the conditions and trends actually established by the saved results.
-If evidence or a definition is missing, hold or narrow only the dependent claim and continue independently supported work.
 
 ### Meaning and Size of a Comparison
 
@@ -57,6 +56,28 @@ Honor decisions to remove details, qualifications, analyses, or appendices; an o
 Distinguish omission from the manuscript, removal from Git tracking, and deletion of files; each has a different effect and authority requirement.
 A request to untrack data leaves the actual files in place; physical deletion needs authorization for those targets.
 
+## Theoretical Derivations and Source Conventions
+
+For a borrowed claim, start with the exact version of the primary source and the relevant equation, table, or figure panel, alongside the manuscript's definitions.
+Record the version in a Typst comment or existing provenance note when the printed citation and locator suffice or the author requests that placement.
+Compare the definitions and write out the correspondence for indices, signs, numerator and denominator order, units, and normalization wherever they differ.
+Track which physical quantity or sample each index denotes, including both members of an indexed pair, and check the mapping by substituting it into a defining expression.
+Check the phase range and modulo convention when converting angles.
+Use the same mapping in the derivation, prose, and [interpretation of cited figures](report-composition.md#captions-and-receiving-context).
+
+Present the governing equation, conditions of validity, approximations, and consequences in that order.
+Show the intermediate expressions for consequential substitutions and limits, including why a term becomes negligible when the conclusion depends on that step.
+State assumptions shared by several consequences once and refer back to them where used.
+When matching asymptotic coefficients, compare the leading terms in the same variable, normalization, and limit.
+For example, for a positive normalized second moment `M` and its normalized RMS amplitude `R = sqrt(M)`, the negative logarithm satisfies `-ln R = -(1/2) ln M`.
+A model amplitude matched to that RMS amplitude at leading order in the negative logarithm thus has half the second moment's decay coefficient.
+Identify which statements are theoretical consequences, observations reported in the literature, model assumptions, or checks still to be made.
+
+Detailed conditions the author omits from the prose can be kept in a Typst comment near the dependent equation or claim.
+Keep the reader-facing statement within the supported conditional scope.
+If the source, definition, condition, or evidence cannot be established, narrow the dependent claim to what can be verified or leave it pending, and continue independently supported work.
+In a read-only review, give the location of the affected equation or claim, the supporting source or missing evidence, and the scope that can be supported.
+
 ## Prose and Notation
 
 At a figure's first body reference, first identify the displayed quantities and comparison axes.
@@ -75,24 +96,31 @@ Use negation where it expresses a distinction that matters to the claim.
 Keep each essential condition where it is used and limit qualifications to cases that affect interpretation or reproduction.
 State a common observation resolution when it defines a comparison, and specify discretization or estimator settings when they affect interpretation or are needed to reproduce a reported result.
 Leave work history such as “we performed additional analysis” or “we reused existing results” out of the body when it does not change the meaning of the results.
-Treat TODOs and outline notes as working material, separate from this rule for report prose.
+While drafting explanatory lists, keep them visible to the reader unless the author chooses to omit them.
+When the author changes a term, search the manuscript for the old form and check any remaining uses against the new terminology.
 For Japanese section headings, prefer noun phrases that describe the section's content.
 
-Use one sentence per source line for natural language that you touch, including body text, captions, and explanatory lists.
-Leave code, raw data, and multiline equations in their appropriate syntax and layout.
+Use one sentence per source line for natural language that you touch, including body text, captions, explanatory lists, and TODOs written in prose.
+Keep code, data, and equations in their appropriate syntax and layout.
+In Japanese prose, make a display equation part of the sentence, for example by putting `量を` before the equation and `と定義する．` after it.
+Omit a period at the end of the display when its sentence continues below it.
+Follow the author's spacing around English terms and inline math in Japanese text.
+Use Typst's nonbreaking space where a Japanese reference attaches to the preceding phrase (`〜で~#eqref(<eq:…>)の`), between a figure number and its panel (`#ref(<fig:…>)~(b)`), and in a source equation reference such as `式~(33)`.
+Follow the surrounding text's spacing when a reference starts a sentence or occurs between English words.
+
 Use mathematical notation for quantities and powers of ten where it improves reading.
 Keep quantity definitions, symbols, and units consistent across prose, equations, axes, legends, and captions.
-In Typst math, put a space between a symbol with a subscript or superscript and its parenthesized argument, as in `$Z_n (t)$`, `$p_n^f (z)$`, or `$D_"KL" (p parallel q)$`.
+Follow the existing alignment of operators in multiline equations and the existing notation inside subscripts, as in `U_(n,"rms")`.
+In Typst math, put a space between a symbol with a subscript or superscript and its parenthesized argument, as in `C_(X Y) (n, k)` or `p_n^f (z)`.
 Use call syntax for Typst functions such as `sqrt(x)`.
+Express set membership with `in`, as in `n in {0, 1, dots, N-1}`.
+When changing an equation label, update the definition and every reference to it.
 When observation duration is the question's axis, use time after confirming the saved-sample interval and count/index/endpoint convention; retain sample count when count itself is the question.
 For coefficients in theoretical formulas, use suitable general symbols after checking the assumptions and statistical denominators; state the current sample size separately as an experimental condition.
 Notation-only changes preserve numerical values and scientific meaning.
 Check that prose names for methods explain the relevant distinction rather than exposing opaque internal identifiers or implying unwarranted exactness.
 
 Keep reader-facing conditions and method distinctions visible.
-Check borrowed claims against the relevant equation, table, or panel in the primary source, including sign and normalization conventions.
-Record the exact source version in a Typst comment or existing provenance note when the printed citation and locator suffice or the user requests that placement.
-Explain source differences that affect interpretation and include required figure credits.
 Move commit hashes, run IDs, internal paths, and implementation identifiers that do not help the argument into comments or existing tracking records while preserving working lookups, assertions, and provenance links.
 Use the existing recording mechanism rather than adding a visible reproducibility appendix by default.
 

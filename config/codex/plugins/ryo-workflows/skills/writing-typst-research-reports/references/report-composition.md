@@ -41,6 +41,10 @@ Report PDF validation, figure-output validation, and portability/integration che
 ## Captions and Receiving Context
 
 Compose contextual captions from the figure's authoritative quantity, unit, condition, and series definitions, using its referenceable ingredients rather than a second hand-maintained mapping.
+For a cited figure, trace the original figure number, panel or inset, the actual excerpt, its caption in the report, and the claim it supports in the body.
+Check that the excerpt shows the cited evidence and include its source credit and locator.
+When the original notation differs, make the [conversion](writing-and-tables.md#theoretical-derivations-and-source-conventions) visible in the body or caption so readers can map the plotted quantities to the report's definitions.
+Give the axes, quantities, and conditions needed to read the figure in the caption and develop the scientific interpretation in the body.
 Identify the meanings of rows, columns, panel identifiers, markers, line styles, and insets, using explicit shared references where appropriate; keep legend samples consistent with the actual data display.
 Put long explanations and redundant drawing titles in the body or caption and define shared conditions once with an explicit cross-reference.
 Do not repeat unchanged defaults, series counts, or every scanned value associated with markers in each caption.
@@ -53,7 +57,11 @@ Apply paper and placement rules to the manuscript while preserving the dimension
 
 ## Page Composition
 
-Use the template's normal flow and automatic figure/table placement as the starting point.
+Let body text and display equations follow the template's natural page flow and start with automatic figure/table placement.
+An equation and its following predicate may fall on different pages.
+Keep equation introductions and predicates in normal flow without adding `#block(breakable: false)`, `#block(sticky: true)`, or equivalent page-break suppression to bind them to a display.
+Preserve consistent prose and fraction notation when a few lines flow onto the next page.
+Keep short references together within lines using the [reference spacing in Prose and Notation](writing-and-tables.md#prose-and-notation).
 Keep short question boxes together with their headings and let the bibliography follow the template's normal page flow.
 If automatic placement moves a table ahead of its definitions or separates evidence from its introduction, use normal-flow placement where it restores the reading order.
 Judge existing deliberate section breaks in context; added forced page breaks are not a report-shortening strategy.
@@ -67,16 +75,19 @@ Keep the inherited page and text settings while resolving the content and layout
 Capture the relevant source/input identities and existing successful outputs before editing; use the existing specification or index instead of imposing a new schema.
 Compile candidate PDFs to a temporary location so compilation or inspection failure leaves successful PDFs and their records intact.
 Use the project's normal Typst command and dependencies; verify relative imports and references rather than bypassing missing files with absolute paths or source-repository symlinks.
-For an unresolved definition, missing evidence, numeric mismatch, or broken reference, identify the affected part and required repair and keep it incomplete.
+On failure, locate the missing definition, evidence, asset, or dependency, or the incorrect value, reference, or rendered output that needs repair.
+Distinguish unavailable templates, packages, or fonts from manuscript formatting errors when reporting the affected check.
+Keep the affected check incomplete until the issue is resolved.
 Continue independent work and preserve the jointly affected successful artifacts and records if one required output fails.
 After a change to a final loaded input or metadata, rerun affected checks before updating successful identities; reuse unaffected evidence when its inputs, target tree, and material environment assumptions remain unchanged.
 
 Check meaning as well as compilation: question/answer support, saved numbers and conditions, consistent quantity symbols and definitions across body/equations/axes/legends/captions, units, statistic names and scope, comparison direction, coverage, and body/caption/panel references.
 Distinguish notation-only changes from coordinate conversions; confirm conversion conventions and affected coordinates through [Display Quantities and Axes](../../creating-and-editing-typst-figures/references/presentation-and-layout.md#display-quantities-and-axes).
 For presentation-only changes, compare scientific input bytes before and after and reconcile displayed values and selections with the saved source; hashes alone do not establish numerical correctness.
-Check page count and dimensions with `pdfinfo`, extract text with `pdftotext` for omissions and unresolved references, and render with `pdftoppm` or equivalent for visual inspection.
+Check page count and dimensions with `pdfinfo`, extract text with `pdftotext` to check for omissions and confirm that equation references, figure references, and citations resolve, and render with `pdftoppm` or equivalent for visual inspection.
 Inspect at the intended reading size for text and tick legibility, legend correspondence, clipping, excessive whitespace, missing content, and figure/table placement.
-Check that rendered arguments sit outside subscripts and superscripts, that equation numbers clear the formulas, and that question boxes stay with their headings.
+Check that figure numbers and their panel identifiers stay on the same line and that rendered arguments sit outside subscripts and superscripts.
+Check that equation numbers clear the formulas and that question boxes stay with their headings.
 Confirm required points, interval bounds, and zero lines in the rendered figure as well as the selected records.
 When placement changes can propagate to later pages, inspect every page; a successful compile or a first-page preview does not cover that effect.
 Validate affected standalone outputs through the figure workflow when figure changes affect them, keeping their labels and scientific information intact.
