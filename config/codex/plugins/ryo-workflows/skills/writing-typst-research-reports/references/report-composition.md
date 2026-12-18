@@ -44,7 +44,14 @@ Compose contextual captions from the figure's authoritative quantity, unit, cond
 For a cited figure, trace the original figure number, panel or inset, the actual excerpt, its caption in the report, and the claim it supports in the body.
 Check that the excerpt shows the cited evidence and include its source credit and locator.
 When the original notation differs, make the [conversion](writing-and-tables.md#theoretical-derivations-and-source-conventions) visible in the body or caption so readers can map the plotted quantities to the report's definitions.
-Give the axes, quantities, and conditions needed to read the figure in the caption and develop the scientific interpretation in the body.
+
+Check the caption against the displayed axes and each plotted statistic or event against its definition, including the defining equation where applicable.
+Check that readers can see the evidence for each observation attributed to the displayed panels.
+If identifying a period or condition requires other evidence, cite the relevant source passage or data separately.
+If that evidence is unavailable, narrow the claim to what readers can verify from the panels.
+A missing condition alone does not require adding or redrawing a figure.
+
+Give the axes, quantities, and conditions needed to read the figure in the caption, leaving the comparison, observation, and interpretation to the [body](writing-and-tables.md#prose-and-notation).
 Identify the meanings of rows, columns, panel identifiers, markers, line styles, and insets, using explicit shared references where appropriate; keep legend samples consistent with the actual data display.
 Put long explanations and redundant drawing titles in the body or caption and define shared conditions once with an explicit cross-reference.
 Do not repeat unchanged defaults, series counts, or every scanned value associated with markers in each caption.

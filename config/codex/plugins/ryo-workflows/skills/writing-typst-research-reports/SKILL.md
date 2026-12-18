@@ -12,7 +12,11 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 
 - Read the request, applicable repository guidance, manuscript, inherited template, and relevant saved results before choosing changes.
   Distinguish established findings from additional results and identify the questions the report should answer.
-- For a review, return findings with locations, evidence, and suggested improvements; leave manuscript sources and delivered outputs unchanged.
+- Follow the requested audience and level of detail.
+  Otherwise infer readers' background from the manuscript, the author's latest edits, and preceding reports, assuming familiarity with the field's basics if unspecified.
+  Identify each section's purpose, especially where a report combines literature synthesis, original results, and research proposals.
+- For a manuscript review, leave sources and delivered outputs unchanged.
+  Report findings with locations, evidence, and suggested improvements.
   For writing or revision, edit within the authorized scope.
 - Inherit the existing template and basic formatting.
   Only for a new manuscript with no specified paper size, default to A4 portrait; margins, font sizes, figure counts, and page targets come from the document's requirements.
@@ -26,6 +30,7 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 | Work | Reference |
 | --- | --- |
 | Argument, evidence, conditions, or tables | [Writing and Tables](references/writing-and-tables.md) |
+| Literature synthesis, conclusions, or outlook | [Questions, Answers, and Evidence](references/writing-and-tables.md#questions-answers-and-evidence) |
 | Theoretical derivations or differences between source conventions | [Theoretical Derivations and Source Conventions](references/writing-and-tables.md#theoretical-derivations-and-source-conventions) |
 | Prose, equation formatting, notation, or reference spacing | [Prose and Notation](references/writing-and-tables.md#prose-and-notation) |
 | Figure selection, cited figures, display requirements, captions, placement, page breaks, or PDF validation | [Report Composition](references/report-composition.md) |
