@@ -3,15 +3,31 @@
 ## Questions, Answers, and Evidence
 
 For a follow-up, read the preceding report's questions, established findings, unresolved issues, quantities and notation, and level of explanation, then identify the answer added here.
-Inherit that context subject to the latest user instructions and authoritative definitions.
+Inherit that context subject to the current request, the author's latest edits, and authoritative definitions.
 Map each research question to the relevant established finding, additional result, conditional answer, and supporting figure or table.
-Open each research theme with the question it addresses.
+Open each research theme with a concise statement of purpose or a question.
+Use direct questions to mark turns in the argument.
+Within a theme, a statement of what a figure compares suffices to introduce it.
 Use the manuscript's question box or equivalent treatment when the user asks to make the questions prominent.
+
+In a literature review, bring studies together around the phenomenon or mechanism they address.
+Use common notation for comparable quantities and flag differences in definitions or conditions where they affect the comparison.
+Check the correspondence against the original sources as described in [Theoretical Derivations and Source Conventions](#theoretical-derivations-and-source-conventions).
+
 For a proposed comparison, connect the prior study's observations and conditions to what the new comparison holds fixed, varies, and measures.
 For each comparison, connect the saved statistic definition, reference value, comparison objects and direction, condition range, and supporting evidence before phrasing the answer.
 State the conditions under which the answer holds and distinguish observed trends from interpretation.
 Compare like quantities and identify changes in method, reference, sampling, or conditions that limit a comparison.
 Keep endpoint and zero-boundary decisions consistent with the supplied scientific contract rather than importing a rule from another experiment.
+
+Carry the body's distinctions between observation, interpretation, and hypothesis into the conclusion.
+State supported associations directly and qualify hypotheses.
+Claim causation only when the evidence establishes it.
+Name the conditions and exceptions that change the answer and say what remains unresolved.
+
+In a literature review's outlook, explain what the findings leave open and why resolving it matters.
+Close with the broader research theme and include an experimental plan only if requested.
+In sections reporting original results or proposing research, retain the specific tests needed to evaluate the claims or meet the request.
 
 ### Statistics and Counterexamples
 
@@ -34,11 +50,13 @@ Replace “it depends on conditions” with the conditions and trends actually e
 Distinguish finite-lag reference quantities from their derivative limits; use the intended reference for each reported error.
 Keep a theoretical quantity's invariance under rescaling or standardization separate from finite-sample estimator error and its observed changes.
 Separate differences between methods at a given condition from changes within each method when a condition varies.
+Keep numbers whose omission would obscure the population compared, the size of the effect, the scope of the conclusion, or how to reproduce the comparison.
+These include thresholds that define groups and parameter values that give a condition its scientific meaning.
 When the question asks how much a choice matters, give the magnitude and range supported by the saved values as well as the ordering, using representative values and essential conditions in the body.
 State the denominator for a relative change and distinguish it from a difference between methods.
 Exhaustive lists of condition-specific change rates and ranking reversals are not a default reporting format.
-Keep parameter values such as τ and k when they explain the conditions or their scientific meaning.
-List method-specific RMSE values only when the numerical comparison is needed for the argument; otherwise refer to the figure, using representative values or a range when useful.
+Include an isolated example value only if it helps establish or qualify the claim.
+Refer to the figure when the trend suffices and list method-specific RMSE values when the argument needs them.
 A small observed change alone proves neither equivalence nor absence of a statistically significant difference.
 Use the existing inferential evidence for such claims; verifying arithmetic on saved values does not authorize recomputing estimators or confidence intervals.
 Choose precision and wording that answer the research question without turning this report's change rates into universal thresholds.
@@ -80,17 +98,24 @@ In a read-only review, give the location of the affected equation or claim, the 
 
 ## Prose and Notation
 
-At a figure's first body reference, first identify the displayed quantities and comparison axes.
-State the main feature or trend in a subsequent sentence, then give the interpretation needed for the research question when supported by evidence.
+At a figure's first body reference, identify which quantities the figure compares and what varies.
+Describe the visible feature or trend, then explain what it means for the research question as far as the evidence allows.
+Leave the details needed to decode the display to the [caption](report-composition.md#captions-and-receiving-context).
 For example, introduce the comparison with “Figure … compares RMSE across methods as τ varies.”
 Follow with a supported observation, such as “The results show that RMSE generally decreases over the scanned range.”
 Cite the supporting figure or table explicitly from the body and adapt the opening and paragraph structure to the argument.
 Distinguish prior knowledge from what the new results establish.
 Use equations and algorithms for definitions and procedures, tables and captions for shared conditions, and the body for comparisons and interpretations.
-Introduce symbols in order of use.
-Lead a key equation with what is being defined or computed and how it is obtained, then explain how to read its value.
+
+Introduce symbols in order of use and state what a key equation defines or computes and how it follows.
+Pair signs, thresholds, and inequalities with prose identifying the quantities compared and the conditions under which each relation holds.
+When the criterion changes with scale or averaging, distinguish the two conditions and explain why the difference matters.
+Omit familiar background and literal paraphrases of definitions for readers who already know the basics.
+Supply the background a novice audience needs to follow the argument.
+For any audience, retain study-specific definitions, consequential intermediate steps, the justification for approximations, and physical implications that are hard to infer from the formula alone.
 Refer explicitly to the existing equation, algorithm, table, or caption instead of repeating its definitions, steps, or common conditions.
 Restate a condition or explain a formula in the body when it changes the comparison's meaning or supplies a non-obvious interpretive link.
+
 Give each sentence one job and state the result, condition, or action directly.
 Use negation where it expresses a distinction that matters to the claim.
 Keep each essential condition where it is used and limit qualifications to cases that affect interpretation or reproduction.
