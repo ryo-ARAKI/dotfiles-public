@@ -38,12 +38,11 @@ An interval for one quantity is not evidence for a differently named quantity.
 Check claims such as “all conditions,” “always,” or “larger/smaller” against the relevant directions, observation lengths, and other condition keys, including values that reverse the ordering.
 Retain condition-level counterexamples in the verification evidence while focusing the body on overall trends, scientific meaning, and essential conditions and representative values.
 During review, distinguish small local ranking reversals from exceptions that change the answer to the research question.
-Do not reject a supported overall trend solely because of a minor reversal; use “generally” or “tend to” when that accurately scopes the claim.
-Judge the difference's magnitude and relevance to the conclusion from the saved results rather than applying a universal numerical threshold.
-State conclusion-changing exceptions briefly or narrow the claim to the supported range instead of extending one direction or length to the whole experiment.
+Judge the difference's magnitude and relevance to the conclusion from the saved results without applying a universal threshold. In new writing, state conclusion-changing exceptions briefly and scope overall trends to the supported range. A minor reversal can coexist with a trend described as “generally” or “tends to.”
+When revising an existing claim, show the original and the relevant conditions and values, recommend a supported formulation, and explain how the strength or scope changes. Ask the author before applying the proposed qualifier, narrower range or exception, even when the saved values settle the comparison. Continue independent edits while the affected claim is pending.
 Select qualifications by their relevance to the research question and effect on the claim, keeping necessary limitations close to that claim rather than listing generic unverified properties.
 Omitting detail from the body does not remove saved values or verification evidence.
-Replace “it depends on conditions” with the conditions and trends actually established by the saved results.
+Use the conditions and trends established by the saved results to make a conditional answer specific. Apply the author-confirmation rule if that specificity changes an existing claim.
 
 ### Meaning and Size of a Comparison
 
@@ -93,7 +92,7 @@ Identify which statements are theoretical consequences, observations reported in
 
 Detailed conditions the author omits from the prose can be kept in a Typst comment near the dependent equation or claim.
 Keep the reader-facing statement within the supported conditional scope.
-If the source, definition, condition, or evidence cannot be established, narrow the dependent claim to what can be verified or leave it pending, and continue independently supported work.
+If the source, definition, condition, or evidence cannot be established, limit new writing to what can be verified. For an existing claim, leave the affected wording pending and show the author the gap, supported scope and proposed change before updating it. Continue independently supported work.
 In a read-only review, give the location of the affected equation or claim, the supporting source or missing evidence, and the scope that can be supported.
 
 ## Prose and Notation
