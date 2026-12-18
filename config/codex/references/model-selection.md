@@ -2,108 +2,111 @@
 
 Read this document when recommending a model or effort, constructing a launch
 command, or preparing a handoff. The common Working Agreements own explicit
-choices, Astra approval conditions, and authority; this document supplies the
-selection and configuration details. These are user policies and managed source
-values, not evidence of live client/account availability or deployment.
+choices, model-specific approvals, and authority. The values below describe
+managed sources. Verify deployment and client support separately.
 
 ## Roles and selection
 
-Keep profile, actual model ID, normal reasoning effort, and planning effort
-separate. Explicit user choices take precedence. Otherwise choose from the
-unresolved judgment and the benefit of parallel work, rather than inheriting
-the previous phase's effort or using work volume alone.
-Managed settings use Standard speed (`service_tier = "default"`). Consider
-Fast or Ultrafast when reduced latency is worth the additional usage.
-Check the selected model, plan, and client for availability and rates.
+Honor explicit choices. Choose the profile, actual model, normal reasoning
+effort, and planning effort for the remaining judgment and benefit of parallel
+work. Reassess both efforts when the work changes.
+
+The base and all four managed OpenAI profiles select Fast
+(`service_tier = "fast"`) to reduce waiting time at higher usage. Check
+availability and rates for the account, client, and model. Use Codex plan
+guidance for allowances and credits, and API prices for API billing.
 
 | Selection | Model | Normal / planning effort | Remaining work |
 | --- | --- | --- | --- |
-| `default` (no `--profile`) | `gpt-6.2-sol` | medium / medium | Everyday investigation, writing, visual inspection, computer use, implementation, and verification |
-| `quick` | `gpt-6.1-terra` | medium / medium | Short checks, routine edits, and work with readily verifiable results |
-| Explicit Sol overrides | `gpt-6.2-sol` | high or xhigh, selected for each mode | Complex investigation or implementation, interpreting specifications, reconciling sources, or preserving technical meaning |
-| `deep` | `gpt-6.2-sol` | max / max | Difficult judgment, competing hypotheses, design tradeoffs, or numerical validity; reviews keep `reviewer` with max overrides |
-| `subagent` profile | `gpt-6-luna` | medium / medium | Bounded delegated work within granted authority |
-| Spawned defaults | `gpt-6-luna` | medium normal; planning effort must be checked in the launch environment | Defaults specify the spawned model and normal effort, not a separate planning value |
-| `reviewer` role/profile | `gpt-6.2-sol` | high / high; max / max overrides for difficult reviews | Independent read-only review of requirements, diffs, and evidence |
-| Explicit Sol ultra selection, after support checks | `gpt-6.2-sol` | Verify both effective efforts | Independent parts benefit from parallel work and automatic delegation is approved |
-| Astra, with task-specific approval | `gpt-6.2-astra` | Record both effective efforts | Evaluate an expected improvement over Sol max against a specified deliverable |
+| `default` (no `--profile`) | `gpt-6.3-astra` | medium / medium | Everyday investigation, writing, visual inspection, computer use, implementation, and verification |
+| `quick` | `gpt-6.1-terra` | medium / medium | Short checks, routine edits, and readily verifiable results |
+| Explicit Astra 6.3 overrides | `gpt-6.3-astra` | high or xhigh, selected for each mode | Complex investigation, conflicting specifications, or preserving scientific meaning |
+| `deep` | `gpt-6.3-astra` | max / max | Difficult judgment, competing hypotheses, design tradeoffs, or numerical validity |
+| `reviewer` role/profile | `gpt-6.3-astra` | max / max | Independent read-only review of requirements, diffs, and evidence |
+| `subagent` profile | `gpt-6.3-astra` | medium / medium | Bounded delegated work within granted authority |
+| General spawned defaults | `gpt-6.3-astra` | medium normal | Verify planning effort and speed in the launch environment |
 
-Sol medium is the starting point for everyday work. Use Terra medium for
-short, readily verifiable tasks where latency or usage matters. Select normal
-and planning effort by error impact, remaining judgment, verifiability, and
+The `[agents]` defaults set the general spawned model and normal effort.
+A named role can supply its own settings. Check effective values separately
+from the standalone `subagent` profile. Sol remains available by explicit model
+selection where supported. The task-specific Astra restrictions in the Working
+Agreements apply to generations before GPT-6.3.
+
+Select each effort by error impact, remaining judgment, verifiability, and
 rework cost. Consider high or xhigh when interpreting competing specifications,
 when investigation repeats without narrowing hypotheses, or when changes could
 affect surrounding contracts or scientific meaning. State the reason for any
 recommended model or effort switch during a task.
 
-Recommend max from the start when difficult judgment is already apparent; an
-xhigh failure is not a prerequisite. Gather missing evidence first. Permission,
-network, or runner failures alone do not justify a different model or higher
-effort. Large amounts of routine editing alone do not justify max or ultra;
-start with max for one tightly coupled hard problem. A planning phase alone
-does not justify max. Quality differences, latency, and usage-limit multipliers
-between models and efforts remain unverified for the user's actual tasks.
+Choose max immediately when the task already requires difficult judgment.
+Gather missing evidence first. Permission, network, or runner failures
+alone do not justify a different model or higher effort. Neither routine editing
+volume nor entering a planning phase justifies max or Ultra. Actual quality,
+latency, and allowance consumption depend on the task.
 
-Ultra reasoning can automatically delegate work. Select it only with explicit
-authorization for that delegation on the task. Explain the independent parts
-and expected benefit, and verify support and selection in the installed client.
-Use Sol max when the difficult work is tightly coupled or delegation is outside
-the approved scope. If max or ultra is unavailable, report the available Sol
-options. Ultrafast is a service tier that changes generation speed and usage.
+## Delegation and extended work
 
-Astra requires task-specific approval because of its larger usage cost. Before
-seeking approval, state the concrete limitation expected with Sol max, the
-improvement expected from Astra, and the deliverable or outcome to compare.
-Use the applicable Work or Codex usage guidance for subscription usage and
-credits. API token prices apply to API billing.
+Ultra reasoning can delegate automatically. Explain which parts are independent
+and why parallel work helps. Require explicit delegation approval for that task.
+Use max for tightly coupled problems. Ultrafast is a separate speed tier.
 
-Reviewers inspect requirements, diffs, and evidence themselves and report
-findings without editing, committing, or pushing. Keep the `reviewer` role or
-profile and its read-only permissions and instructions. For difficult design,
-numerical, or permission reviews, override both normal and planning effort to
-max. Do not substitute `deep` for the reviewer profile.
+Consider Persistent mode when repeated testing, diagnosis, and revision could
+improve the outcome over an ordinary run. Propose a measurable check and stop
+condition, explain the time and usage tradeoff, and obtain explicit approval
+before enabling it. Check the current mode first. The `/persistent` command
+toggles it, and reasoning effort is fixed while it is active. Approval does
+not extend permissions or authorize delegation.
+
+On supported CLI sessions, `/goal` alone can enable Persistent mode or open
+a model picker. Enter the task separately after confirming activation.
+`/goal <objective>` can be sent as an ordinary prompt. Verify the actual
+mode and goal state before resuming work. When separate Goals are available,
+reuse the matching goal or create one for approved multi-step work. Otherwise
+record the objective and completion checks in the conversation and continue
+in normal mode unless Persistent mode is approved.
 
 ## Launch and handoff checks
 
 1. Identify the launch environment and its actual `CODEX_HOME` (normally
    `~/.codex`). Inspect the deployed base config and the selected standalone
    profile, including its permissions and instructions. Confirm named profiles
-   exist. Loading order is base config, selected profile, then explicit CLI
-   overrides. Compare these with managed source values; source edits alone do
-   not establish deployment.
+   exist. Check the base config, selected profile, project overrides, and CLI
+   flags, plus any managed restrictions. Compare effective settings with the
+   managed source values before claiming deployment.
    The deployed base may retain the previous session's model, effort, or service
-   tier selections. Differences from managed defaults are expected runtime state,
-   not by themselves a deployment error; do not reset them merely to match source.
-2. Record profile, actual model ID, normal and planning efforts, the next
-   unresolved judgment explaining the recommendation, and delegation authority
-   separately in the handoff. Record the deployed config root, paths, effective
-   values, required overrides, and unresolved checks in `launch_config_check`.
-3. If deployed values differ or are unknown, use explicit model and both effort
-   overrides as needed. Do not infer the deployed profile's values from the
-   managed source.
-4. For reviews, verify read-only reviewer permissions and instructions first.
-   If missing or unverified, report that prerequisite and wait for configuration
-   verification instead of substituting `deep`.
-5. Verify ultra syntax and support in the installed client before using an ultra
-   CLI override. When CLI syntax is unverified, inspect `/model` and its supported
-   More reasoning options. Otherwise give a verified Sol launch command and
-   mark ultra and its effective efforts unverified until checked.
+   tier selections. Preserve these runtime choices unless a change is requested.
+2. Record the profile, model ID, both efforts, selection reason, and delegation
+   authority separately. In `launch_config_check`, include the config root,
+   paths, effective values including speed and permissions, required overrides,
+   mode support, and unresolved checks. Record task-specific Persistent mode
+   approval separately from its activation state.
+3. Use explicit overrides as needed when deployed values differ or are unknown.
+   Report unavailable models, efforts, or speeds and supported alternatives.
+   Never silently switch or fall back to an older Astra.
+4. For authorized independent review, verify the effective read-only sandbox
+   and the instructions forbidding edits, commits, and pushes. Spawned agents
+   inherit parent permissions. A role file alone cannot guarantee isolation.
+   If write access is possible or permissions are unknown, launch a separate
+   `--profile reviewer` session and verify both conditions there before review.
+   If either remains unverified, report the blocker. Never substitute `deep`.
+5. Verify Ultra or Persistent support and selection in the installed client.
+   Inspect `/model` when syntax or availability is uncertain. Preserve the
+   approved scope and report unverified settings before giving launch advice.
 
-Run the following examples from the intended checkout, after confirming the
-named profile exists and, for review, remains read-only. `default` means no
-`--profile` argument; `-C` may select the intended cwd when needed.
+Run these examples from the intended checkout after checking deployed settings
+and authorization. Use `-C` to select a different working directory if needed.
 
 ```fish
-# Complex investigation with both efforts explicit; use xhigh when warranted.
-codex -m gpt-6.2-sol -c 'model_reasoning_effort="high"' -c 'plan_mode_reasoning_effort="high"'
-# Deep investigation with both efforts explicit.
-codex --profile deep -m gpt-6.2-sol -c 'model_reasoning_effort="max"' -c 'plan_mode_reasoning_effort="max"'
-# Difficult review retains verified reviewer permissions.
-codex --profile reviewer -m gpt-6.2-sol -c 'model_reasoning_effort="max"' -c 'plan_mode_reasoning_effort="max"'
+# Complex investigation with both efforts explicit.
+codex -m gpt-6.3-astra -c 'model_reasoning_effort="high"' -c 'plan_mode_reasoning_effort="high"'
+# Difficult investigation with both efforts set to max by the profile.
+codex --profile deep
+# Independent review. Verify read-only permissions before providing the task.
+codex --profile reviewer
 ```
 
-Public guidance includes [Models](https://learn.chatgpt.com/docs/models),
-[Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents), and
-[Fast and Ultrafast](https://learn.chatgpt.com/docs/agent-configuration/speed).
-Check current official guidance when resolving public product behavior;
-these links do not establish availability in a particular client or account.
+See [Models](https://learn.chatgpt.com/docs/models),
+[Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents),
+[Pricing](https://learn.chatgpt.com/docs/pricing),
+[Long-running work](https://learn.chatgpt.com/docs/long-running-work), and the
+[CLI goal command change](https://github.com/openai/codex/pull/67314).

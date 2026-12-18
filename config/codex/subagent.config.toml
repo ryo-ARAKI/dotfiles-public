@@ -1,5 +1,5 @@
 # Loaded by `codex --profile subagent` for sub-agent tasks.
-model = "gpt-6-luna"
-service_tier = "default"
+model = "gpt-6.3-astra"
+service_tier = "fast"
 model_reasoning_effort = "medium"
 plan_mode_reasoning_effort = "medium"

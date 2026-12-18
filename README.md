@@ -214,7 +214,9 @@ checks are maintained in
 Use that reference when making a recommendation or constructing a launch command.
 The [handoff template](config/codex/codex-handoff-prompt.md) records the resulting
 profile, actual model ID, both efforts, selection reason, delegation authority,
-and launch configuration checks separately.
+and launch configuration checks separately. Confirm speed and permissions
+when handing off. Persistent mode requires explicit approval for the task
+even when the client offers it through `/goal`.
 
 Normal Codex launches use automatic approval review with the `on-request`
 approval policy and workspace permissions. These persistent settings provide
@@ -483,12 +485,14 @@ This is a per-file guarantee: a later failure reports already applied and pendin
 Private and host manifest layers still select the managed source in the order
 base, private, host. Config fragments are concatenated, so duplicate TOML keys
 remain errors rather than overrides. The local private `deep.config.toml`
-overlay keeps trust scoped to that profile.
+overlay keeps trust scoped to that profile. Keep its model, effort, and speed
+aligned with the public profile because the overlay replaces the whole file.
 
 Automatic review policy is a replacement policy rather than an addition to a
 standard policy; its managed body is unchanged by this refresh. `fast_mode`
-remains enabled as a feature flag, while `service_tier = "default"` keeps the
-standard tier selected. Machine-wide workflow agreements live in the public
+remains enabled and `service_tier = "fast"` selects Fast for the base and all
+four managed OpenAI profiles. The default is GPT-6.3 Astra with medium effort
+in normal and planning modes. Machine-wide workflow agreements live in the public
 `config/codex/AGENTS.common.md`; private workflow routing remains in
 `config/codex/AGENTS.local.extra.md`. Keep vendor skill caches unchanged so upstream
 updates remain available.

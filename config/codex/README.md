@@ -44,14 +44,20 @@ Application order is ordinary payloads, base config, selected profiles, then AGE
 ## Working Agreements and references
 
 [Common Working Agreements](AGENTS.common.md) own the always-applicable policy:
-explicit model/effort choices and Astra conditions, authority and its continuity,
+explicit model/effort choices, older Astra restrictions, Persistent mode approval,
 preservation, source ownership, skill selection, and verification/review.
 The authority section governs approval and delegation across phases and skills;
 the verification section owns TDD, meaningful coverage, test scope, evidence
 reuse, and completion reporting.
 
-Read details when their operation is needed, rather than rereading every
-reference on every turn:
+The base configuration and general delegation default to GPT-6.3 Astra medium.
+All managed OpenAI profiles request Fast. The standalone `subagent` profile
+sets both efforts and speed. Check the effective planning effort and speed
+separately for spawned agents. The `reviewer` profile requests read-only access,
+but delegated agents inherit parent permissions. When a read-only sandbox
+cannot be verified, use a separate reviewer session and check it before review.
+
+Consult each reference when its operation is needed.
 
 | Managed source | Read when | Ordinary deployed target |
 | --- | --- | --- |

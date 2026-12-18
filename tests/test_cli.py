@@ -223,7 +223,8 @@ class InstallCliTests(unittest.TestCase):
                 codex_home.mkdir(parents=True)
                 homes[context] = home
                 (codex_home / "config.toml").write_text(
-                    'model = "gpt-6.1-sol"\nmodel_reasoning_effort = "medium"\nplan_mode_reasoning_effort = "max"\n'
+                    'model = "gpt-6.1-sol"\nmodel_reasoning_effort = "xhigh"\nplan_mode_reasoning_effort = "max"\n'
+                    'service_tier = "default"\n'
                     f'[mcp_servers.{context}-fixture]\ncommand = "fixture"\nenv = {{ TOKEN = "{context}-synthetic-secret" }}\n',
                     encoding="utf-8",
                 )
@@ -302,20 +303,26 @@ class InstallCliTests(unittest.TestCase):
             self.assertNotEqual((homes["local"] / ".codex/config.toml").read_text(encoding="utf-8"), local_config_before)
             for context, standard, deep in (("local", local, local_deep), ("remote", remote, remote_deep)):
                 with self.subTest(context=context):
-                    self.assertEqual(standard["model"], "gpt-6.2-sol")
-                    self.assertEqual(standard["model_reasoning_effort"], "medium")
-                    self.assertEqual(standard["plan_mode_reasoning_effort"], "medium")
-                    self.assertEqual(deep["model"], "gpt-6.2-sol")
-                    self.assertEqual(deep["model_reasoning_effort"], "max")
-                    self.assertEqual(deep["plan_mode_reasoning_effort"], "max")
+                    codex_home = homes[context] / ".codex"
+                    reviewer = tomllib.loads((codex_home / "reviewer.config.toml").read_text(encoding="utf-8"))
+                    subagent = tomllib.loads((codex_home / "subagent.config.toml").read_text(encoding="utf-8"))
+                    for name, profile, effort in (
+                        ("default", standard, "medium"),
+                        ("deep", deep, "max"),
+                        ("reviewer", reviewer, "max"),
+                        ("subagent", subagent, "medium"),
+                    ):
+                        with self.subTest(profile=name):
+                            self.assertEqual(profile["model"], "gpt-6.3-astra")
+                            self.assertEqual(profile["model_reasoning_effort"], effort)
+                            self.assertEqual(profile["plan_mode_reasoning_effort"], effort)
+                            self.assertEqual(profile["service_tier"], "fast")
+                    self.assertEqual(standard["agents"]["default_subagent_model"], subagent["model"])
+                    self.assertEqual(standard["agents"]["default_subagent_reasoning_effort"], "medium")
+                    self.assertEqual(reviewer["default_permissions"], ":read-only")
                     self.assertTrue(deep["plugins"]["synthetic-deep"]["enabled"])
                     self.assertNotIn("synthetic-deep", standard.get("plugins", {}))
                     self.assertNotIn("mcp_servers", deep)
-                    reviewer = tomllib.loads((homes[context] / ".codex/reviewer.config.toml").read_text(encoding="utf-8"))
-                    self.assertEqual(reviewer["model"], "gpt-6.2-sol")
-                    self.assertEqual(reviewer["model_reasoning_effort"], "high")
-                    self.assertEqual(reviewer["plan_mode_reasoning_effort"], "high")
-                    self.assertEqual(reviewer["default_permissions"], ":read-only")
 
     def test_install_generates_codex_agents_from_common_and_local_fragments(self) -> None:
         repo_root = Path(__file__).resolve().parents[1]
