@@ -18,13 +18,13 @@ Use this when generating configuration, selecting overlays, or applying the user
 ## Apply
 
 - For a remote target, establish the intended account, home, and checkout type before constructing commands. Select host manifests with explicit `--host-name`; avoid accidental local expansion inside SSH commands.
-- Dry-run the requested targets. Apply only with authorization for those targets, then dry-run the same targets again to verify convergence. Service reloads and remote deployment need their own applicable authorization.
+- Dry-run the requested targets with the installer from the selected public checkout. Check the listed paths against the request. If the filter includes unintended targets, narrow it and repeat the dry-run. Apply only to the authorized targets, then dry-run the same targets again to verify convergence. Service reloads and remote deployment need their own applicable authorization.
 
 ## Scoped Dry-run Examples
 
-Substitute the selected checkouts and target filter; check that the reported targets match the request. These are alternatives, not a sequence. Run the remote-context example on the intended host.
+Substitute the absolute path to the selected public checkout and the applicable layer paths. `--only` matches substrings of manifest source and target paths and supported private fragment paths. Use the example for the intended context, and run the remote-context example on the intended host.
 
 ```text
-./install --dry-run --context local --private <private-checkout> --only <target>
-./install --dry-run --context remote --private <private-checkout> --hosts <hosts-checkout> --host-name <host> --only <target>
+"<public-checkout>/install" --dry-run --context local --private <private-checkout> --only <target-filter>
+"<public-checkout>/install" --dry-run --context remote --private <private-checkout> --hosts <hosts-checkout> --host-name <host> --only <target-filter>
 ```
