@@ -43,10 +43,9 @@ Use these as judgment criteria, not seven mandatory report sections.
 
 Compare the candidate with the original before returning it.
 Preserve numbers, units, symbols, equations, conditions, comparison scope, assumptions, citation meaning and keys, labels, cross-references, and document syntax.
-Keep the strength of claims as well as their content.
-Separate proposals affecting scientific meaning or claim strength from ordinary grammar corrections, with their rationale and any needed author decision.
+Preserve claim strength, scope and scientific interpretation in the revised text until the author confirms a proposed change, even if the supplied evidence clearly warrants it.
+Show the original, relevant evidence or missing support, recommended wording and how its meaning differs. Ask one question about the pending decision and continue meaning-preserving edits, including grammar corrections in the affected sentence. Apply the substantive change after the author's answer.
 This includes changing a claim's target, deleting a negation or one side of “A or B,” and adding applicability conditions.
-Do not silently strengthen or weaken a claim, add a causal explanation, or fill a gap with plausible research content.
 
 Treat changes from an aim to a result, from “explained by” to “consistent with” (or vice versa), and from a qualitative judgment such as “negligible” to a numerical ratio as substantive proposals requiring corresponding evidence.
 Consistency alone does not warrant a causal explanation; lack of supplied causal evidence does not authorize silently weakening the author's claim either.
@@ -54,7 +53,7 @@ Quantification needs supplied values and an identified comparison quantity and r
 Generalization beyond tested systems, populations, or conditions needs a supporting argument even with “expected to apply,” and must remain distinct from validated results.
 Substituting a related technical concept is a meaning change unless supplied definitions and conditions establish equivalence.
 
-When meaning is not unique or supporting evidence is missing, retain the affected original wording in the revised text, identify it as unresolved, and ask the single question needed for the next decision.
+When meaning is not unique or supporting evidence is missing, preserve the affected scientific claim in the revised text, identify it as unresolved, and ask the single question needed for the next decision.
 Continue other determinate revisions; do not present the whole passage as settled.
 If manuscript text conflicts with intent notes or definitions, identify the specific conflict and ask rather than choosing the scientific interpretation.
 If a revision requires a new scientific fact, separate it as an author decision instead of supplying the fact.
@@ -72,26 +71,7 @@ Explain actual revisions, not generic advice or judgments about the author's abi
 Honor explicit alternatives for format or explanation language.
 Keep unresolved wording visible in either format, with its reason and the one outstanding question.
 
-When comparison format is requested, choose the form for each sentence or paragraph by how easily the correspondence can be followed, not a fixed character count or change percentage.
-Mix the following forms within a request as needed, preserving every change:
-
-- **Local edits:** For word or phrase replacements, additions, or deletions that retain the sentence structure, show one combined sentence with deletions as `~~old~~` and additions as `**new**`, followed by the Japanese reason. Multiple local edits can share one sentence when easy to follow.
-- **Larger rewrites:** For reordered phrases or clauses, split or merged sentences, or a combined diff that is hard to follow, show **original → revised → Japanese reason** separately. Strike through changed spans on the original side and bold changed spans on the revised side. Treat moved wording as a deletion at its old position and an addition at its new position.
-
-Leave unchanged text unmarked; do not invent edits or emphasis for passages needing no change.
-Use the smallest readable changed unit: a whole word for an inflection or attached-punctuation change, or a phrase or clause for a structural rewrite, rather than emphasizing an unchanged sentence or paragraph.
-Connect Japanese reasons to the actual changed expressions and their purposes.
-Do not routinely repeat the full clean revised text in addition to a requested comparison.
-
-Apply display markup only after the original and revision are settled; do not revise the English to fit the display.
-For a combined diff, check that reading the deletion side or addition side reconstructs the original or revision, including punctuation and conditions.
-For separate versions, remove the display markup and check each against its corresponding text.
-Keep comparison markup out of manuscript files.
-
-If markup would interfere with Markdown, LaTeX, Typst, code, or existing emphasis, leave protected syntax intact.
-When safe word-level markup is not possible, show faithful original and revised text in code blocks or another syntax-preserving form, with explicit deletion/addition labels and the corresponding wording outside the protected text.
-If the display cannot render the distinction, use those labels without retrying color effects or claiming successful rendering.
-Retain unresolved original wording, explain why it remains unresolved, and ask only the next needed question while continuing determinate revisions elsewhere.
+Read [Comparison format](references/comparison.md) only when the user requests an original/revised comparison. Use it to show each change with its reason and verify both versions.
 
 ## Decision examples
 
@@ -103,27 +83,3 @@ These illustrate context-dependent choices, not mandatory rewrites of similar wo
 - **Missing result:** If a result statement is requested but only “We conducted simulations to observe fluctuations” is supplied, preserve the aim rather than writing “Our simulations showed fluctuations.” Explain in Japanese that the latter asserts an outcome not supplied, and ask whether the simulations actually showed the fluctuations. For ordinary proofreading, retain a valid aim without requiring an outcome question. Continue any determinate language corrections elsewhere.
 - **Assumption and conclusion:** If context uniquely identifies “this assumption” as independence of the samples, clarify “These results challenge this assumption” as “These results challenge the assumption that the samples are independent.” This names the same proposition without changing what the results establish. If the referent is ambiguous or the conclusion switches to another assumption without a supplied inferential link, retain the affected original and ask which proposition is intended; do not replace the target merely to make the passage consistent.
 - **Quantity and role:** If context states that a difference between two estimates persists, clarify “The estimate persists” as “The difference between the estimates persists.” The predicate belongs to the difference, not either estimate itself. Without context identifying the persistent quantity, retain the affected wording and ask what persists rather than inferring a value, mechanism, or limiting result.
-
-## Comparison examples
-
-### Local edits
-
-Context uniquely identifies the reference as the coefficient measured in case B under the same conditions.
-
-At 300 K, the coefficient in case A ~~agree~~ **agrees** with **that in** case B within 2%.
-
-理由：`agree` を単数主語に合わせて `agrees` に修正しました。
-`case B` を `that in case B` とし、文脈で特定できる係数同士の比較を明示しました。
-300 K、2%、比較条件と一致の強さは維持しています。
-比較対象が文脈から特定できなければ、その箇所は原文のまま残して確認します。
-
-### Larger rewrite
-
-Original: ~~We used the measurements at 300 K to calculate~~ the ~~coefficient,~~ ~~and we did this separately for each sample~~.
-
-Revised: **For each sample, we calculated** the **coefficient** **from the measurements at 300 K**.
-
-理由：`we did this separately for each sample` を文頭の `For each sample` にまとめ、各試料について計算したことを明示しました。
-`used the measurements ... to calculate` を `calculated ... from the measurements` に組み替え、算出対象を主語・動詞の近くに置きました。
-後続節の統合に伴い、`coefficient,` のコンマを削除しました。
-測定温度300 Kと各試料を別々に扱う条件は維持しています。

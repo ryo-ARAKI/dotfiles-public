@@ -23,9 +23,9 @@ A shorter report or aligned layout does not justify changing scientific quantiti
 For existing figures used as-is, include and explain them using their current outputs and definitions.
 Validate the body, caption, and receiving size without starting extraction, redistribution, or relocation checks.
 
-When a figure needs creation, addition, or revision, pass the question and display requirements above to [Create and Edit Typst Figures](../../creating-and-editing-typst-figures/SKILL.md).
-For hierarchy, process, flow, set, or image-composite schematics, pass the required elements, relationships/directions, qualitative or measured meaning, and receiving conditions to [Create and Edit Typst Schematics](../../creating-and-editing-typst-schematics/SKILL.md).
-It owns composition drafts and their browser-edit/export checkpoint; report arguments, contextual captions, and page composition remain here.
+When a numerical figure needs creation or revision, use [Create and Edit Typst Figures](../../creating-and-editing-typst-figures/SKILL.md) with the question and display requirements above.
+For hierarchy, process, flow, set, or image-composite schematics, use [Create and Edit Typst Schematics](../../creating-and-editing-typst-schematics/SKILL.md) with the required elements, relationships and directions, qualitative or measured meaning, and receiving conditions.
+For a new schematic, present 2–3 distinct PNG compositions with a recommendation, ask for adoption, then finish editable Typst and verify the receiving layout. Use Schemock JSON when direct browser editing is requested or an existing editable JSON is carried forward. Apply a local figure correction within its requested scope and keep a review read-only. Report arguments, contextual captions, and page composition remain here.
 For mixed figures, use numerical checks for measured portions and schematic checks for relationships and layout.
 Use the existing manuscript and plotting code; a portable bundle is not a prerequisite.
 Receive the verified affected outputs, condition/point coverage evidence, identities, limitations, and caption ingredients referenceable through existing quantity, condition, and series definitions, then check their integration into the report.
@@ -48,7 +48,7 @@ When the original notation differs, make the [conversion](writing-and-tables.md#
 Check the caption against the displayed axes and each plotted statistic or event against its definition, including the defining equation where applicable.
 Check that readers can see the evidence for each observation attributed to the displayed panels.
 If identifying a period or condition requires other evidence, cite the relevant source passage or data separately.
-If that evidence is unavailable, narrow the claim to what readers can verify from the panels.
+If that evidence is unavailable, limit new text to what readers can verify from the panels. For an existing claim, identify the unsupported part and show the original and proposed wording, with the change in scope, for the author to confirm before updating the caption or body.
 A missing condition alone does not require adding or redrawing a figure.
 
 Give the axes, quantities, and conditions needed to read the figure in the caption, leaving the comparison, observation, and interpretation to the [body](writing-and-tables.md#prose-and-notation).
@@ -94,6 +94,7 @@ After a change to a final loaded input or metadata, rerun affected checks before
 
 Check meaning as well as compilation: question/answer support, saved numbers and conditions, consistent quantity symbols and definitions across body/equations/axes/legends/captions, units, statistic names and scope, comparison direction, coverage, and body/caption/panel references.
 Distinguish notation-only changes from coordinate conversions; confirm conversion conventions and affected coordinates through [Display Quantities and Axes](../../creating-and-editing-typst-figures/references/presentation-and-layout.md#display-quantities-and-axes).
+Keep any claim pending author confirmation visible in the verification report and identify the unresolved evidence or decision.
 For presentation-only changes, compare scientific input bytes before and after and reconcile displayed values and selections with the saved source; hashes alone do not establish numerical correctness.
 Check page count and dimensions with `pdfinfo`, extract text with `pdftotext` to check for omissions and confirm that equation references, figure references, and citations resolve, and render with `pdftoppm` or equivalent for visual inspection.
 Inspect at the intended reading size for text and tick legibility, legend correspondence, clipping, excessive whitespace, and missing content.

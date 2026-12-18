@@ -15,9 +15,9 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 - Follow the requested audience and level of detail.
   Otherwise infer readers' background from the manuscript, the author's latest edits, and preceding reports, assuming familiarity with the field's basics if unspecified.
   Identify each section's purpose, especially where a report combines literature synthesis, original results, and research proposals.
-- For a manuscript review, leave sources and delivered outputs unchanged.
-  Report findings with locations, evidence, and suggested improvements.
-  For writing or revision, edit within the authorized scope.
+- For new writing, draft within the scope supported by the evidence and distinguish findings from interpretations and proposals.
+- For an existing manuscript, revise wording and other determinate material within scope. Even when the evidence is clear, obtain the author's agreement before strengthening or weakening a claim or changing its scope or scientific interpretation. Show the original, the counterexample or missing support, the recommended revision and how its meaning differs. Ask one consequential question at a time and continue independent edits while the claim is pending. Apply the agreed change consistently across the affected text, captions and conclusions.
+- For a manuscript review, leave sources and delivered outputs unchanged. Report findings with locations, evidence, and suggested improvements.
 - Inherit the existing template and basic formatting.
   Only for a new manuscript with no specified paper size, default to A4 portrait; margins, font sizes, figure counts, and page targets come from the document's requirements.
   Keep shared template settings at their source of truth; fitting content or stabilizing PDF bytes alone does not justify manuscript overrides of `set page/text/par/figure/document` or equivalent rules.
@@ -38,12 +38,12 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 | Figure selection, cited figures, display requirements, captions, placement, page breaks, or PDF validation | [Report Composition](references/report-composition.md) |
 
 Read the relevant sections and combine them when a change crosses these concerns.
-The composition reference explains cooperation with `creating-and-editing-typst-figures` when a figure needs creating or changing, and `export-editable-typst-figures` when portability is requested.
+The composition reference explains cooperation with the numerical figure and schematic skills when a figure needs creating or changing, and with `export-editable-typst-figures` when portability is requested.
 Existing figures used as-is need neither workflow; reading a technical reference does not activate another skill's entire procedure.
 
 ## Verify and Report
 
 Validate affected sources and rendered outputs using [Report Validation](references/report-composition.md#report-validation) before replacing successful deliverables.
-Report the changes or review findings, supporting evidence, preserved contracts, checks actually performed, and concrete gaps or unverified outputs.
+Report the changes or review findings, supporting evidence, checks actually performed, and concrete gaps. Identify any claim pending author confirmation and keep it out of the verified findings.
 Separate missing tools, packages, or fonts from manuscript errors, and preserve existing successful artifacts on failure.
 The skill supplies no additional authority for environment installation, distribution, or Git operations.
