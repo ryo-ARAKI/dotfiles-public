@@ -64,13 +64,17 @@ Apply paper and placement rules to the manuscript while preserving the dimension
 
 ## Page Composition
 
-Let body text and display equations follow the template's natural page flow and start with automatic figure/table placement.
+Let body text and display equations follow the template's natural page flow.
 An equation and its following predicate may fall on different pages.
 Keep equation introductions and predicates in normal flow without adding `#block(breakable: false)`, `#block(sticky: true)`, or equivalent page-break suppression to bind them to a display.
 Preserve consistent prose and fraction notation when a few lines flow onto the next page.
 Keep short references together within lines using the [reference spacing in Prose and Notation](writing-and-tables.md#prose-and-notation).
 Keep short question boxes together with their headings and let the bibliography follow the template's normal page flow.
-If automatic placement moves a table ahead of its definitions or separates evidence from its introduction, use normal-flow placement where it restores the reading order.
+
+Always use `placement: auto` for figures and tables so they appear only at the top or bottom of a page.
+If a table precedes its definitions or a figure is too far from its introduction, move the `#figure` call in the source or revise the surrounding explanation.
+Never remove or override `placement: auto` to adjust reading order, page breaks, or whitespace.
+
 Judge existing deliberate section breaks in context; added forced page breaks are not a report-shortening strategy.
 To reduce whitespace, inspect figure height, unbreakable groups, table width, caption length, float behavior, and the order and amount of explanation together.
 Revise grouping, split an oversized figure or table, or simplify repeated explanations while preserving evidence and readable text at the receiving size.
@@ -92,7 +96,8 @@ Check meaning as well as compilation: question/answer support, saved numbers and
 Distinguish notation-only changes from coordinate conversions; confirm conversion conventions and affected coordinates through [Display Quantities and Axes](../../creating-and-editing-typst-figures/references/presentation-and-layout.md#display-quantities-and-axes).
 For presentation-only changes, compare scientific input bytes before and after and reconcile displayed values and selections with the saved source; hashes alone do not establish numerical correctness.
 Check page count and dimensions with `pdfinfo`, extract text with `pdftotext` to check for omissions and confirm that equation references, figure references, and citations resolve, and render with `pdftoppm` or equivalent for visual inspection.
-Inspect at the intended reading size for text and tick legibility, legend correspondence, clipping, excessive whitespace, missing content, and figure/table placement.
+Inspect at the intended reading size for text and tick legibility, legend correspondence, clipping, excessive whitespace, and missing content.
+Check that every figure and table uses `placement: auto` in the source and appears at the top or bottom of a page in the rendered PDF.
 Check that figure numbers and their panel identifiers stay on the same line and that rendered arguments sit outside subscripts and superscripts.
 Check that equation numbers clear the formulas and that question boxes stay with their headings.
 Confirm required points, interval bounds, and zero lines in the rendered figure as well as the selected records.

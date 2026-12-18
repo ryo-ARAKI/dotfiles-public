@@ -21,6 +21,8 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 - Inherit the existing template and basic formatting.
   Only for a new manuscript with no specified paper size, default to A4 portrait; margins, font sizes, figure counts, and page targets come from the document's requirements.
   Keep shared template settings at their source of truth; fitting content or stabilizing PDF bytes alone does not justify manuscript overrides of `set page/text/par/figure/document` or equivalent rules.
+- Always set `placement: auto` on the enclosing `#figure` for every figure and table.
+  Keep figures and tables at the top or bottom of a page, never between paragraphs of body text.
 - Preserve saved values, conditions, units, reference definitions, comparison scope, and statistical meanings.
   A writing request alone does not authorize simulation, estimation, bootstrap, or confidence-interval generation.
   Resolve result-changing gaps in definitions or evidence before completing the affected claim; continue independently supported work.
