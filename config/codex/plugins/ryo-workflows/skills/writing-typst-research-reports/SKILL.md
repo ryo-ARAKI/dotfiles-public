@@ -13,11 +13,14 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 - Read the request, applicable repository guidance, manuscript, inherited template, and relevant saved results before choosing changes.
   Distinguish established findings from additional results and identify the questions the report should answer.
 - Follow the requested audience and level of detail.
-  Otherwise infer readers' background from the manuscript, the author's latest edits, and preceding reports, assuming familiarity with the field's basics if unspecified.
+  Otherwise infer readers' background from the manuscript, the author's latest edits, and preceding reports.
+  In the absence of other cues, assume readers know the field's basics and can read its equations.
   Identify each section's purpose, especially where a report combines literature synthesis, original results, and research proposals.
+- In writing, revision, and review, judge each explanation by its role in the argument, regardless of length.
+  Leave obvious steps to the reader. Make clear what to notice, how it bears on the question, and which conditions and evidence support the interpretation.
 - For new writing, draft within the scope supported by the evidence and distinguish findings from interpretations and proposals.
 - For an existing manuscript, revise wording and other determinate material within scope. Even when the evidence is clear, obtain the author's agreement before strengthening or weakening a claim or changing its scope or scientific interpretation. Show the original, the counterexample or missing support, the recommended revision and how its meaning differs. Ask one consequential question at a time and continue independent edits while the claim is pending. Apply the agreed change consistently across the affected text, captions and conclusions.
-- For a manuscript review, leave sources and delivered outputs unchanged. Report findings with locations, evidence, and suggested improvements.
+- For a manuscript review, leave sources and delivered outputs unchanged. Give the location, reason, evidence, and suggested improvement for each finding.
 - Inherit the existing template and basic formatting.
   Only for a new manuscript with no specified paper size, default to A4 portrait; margins, font sizes, figure counts, and page targets come from the document's requirements.
   Keep shared template settings at their source of truth; fitting content or stabilizing PDF bytes alone does not justify manuscript overrides of `set page/text/par/figure/document` or equivalent rules.

@@ -10,6 +10,10 @@ Use direct questions to mark turns in the argument.
 Within a theme, a statement of what a figure compares suffices to introduce it.
 Use the manuscript's question box or equivalent treatment when the user asks to make the questions prominent.
 
+Introduce a metric, definition, or evaluation method by connecting what it measures to the preceding question or purpose of the comparison.
+For example, “誤差が大スケールへ広がるにつれて，局所誤差流束の分布はどう変わるか．
+この広がりの尺度として，最小再構成長さを用いる．”
+
 In a literature review, bring studies together around the phenomenon or mechanism they address.
 Use common notation for comparable quantities and flag differences in definitions or conditions where they affect the comparison.
 Check the correspondence against the original sources as described in [Theoretical Derivations and Source Conventions](#theoretical-derivations-and-source-conventions).
@@ -84,40 +88,43 @@ Use the same mapping in the derivation, prose, and [interpretation of cited figu
 
 Present the governing equation, conditions of validity, approximations, and consequences in that order.
 Show the intermediate expressions for consequential substitutions and limits, including why a term becomes negligible when the conclusion depends on that step.
-State assumptions shared by several consequences once and refer back to them where used.
+State assumptions shared by several consequences once and refer back to them where needed.
 When matching asymptotic coefficients, compare the leading terms in the same variable, normalization, and limit.
 For example, for a positive normalized second moment `M` and its normalized RMS amplitude `R = sqrt(M)`, the negative logarithm satisfies `-ln R = -(1/2) ln M`.
 A model amplitude matched to that RMS amplitude at leading order in the negative logarithm thus has half the second moment's decay coefficient.
 Identify which statements are theoretical consequences, observations reported in the literature, model assumptions, or checks still to be made.
 
-Detailed conditions the author omits from the prose can be kept in a Typst comment near the dependent equation or claim.
-Keep the reader-facing statement within the supported conditional scope.
+State a condition that determines a sign or conclusion once near the relevant equation.
+For example, “三次元非圧縮流では，ひずみ速度テンソルが零でなければ，最大固有値は正，最小固有値は負となる．
+ただし，中間固有値の符号は定まらない．”
+Do not repeat a restriction evident from a definition at every substitution.
+Include exceptions and supplementary details that affect the conclusion, interpretation, or reproducibility.
+Other checks can stay in Typst comments or verification records.
 If the source, definition, condition, or evidence cannot be established, limit new writing to what can be verified. For an existing claim, leave the affected wording pending and show the author the gap, supported scope and proposed change before updating it. Continue independently supported work.
 In a read-only review, give the location of the affected equation or claim, the supporting source or missing evidence, and the scope that can be supported.
 
 ## Prose and Notation
 
-At a figure's first body reference, identify which quantities the figure compares and what varies.
-Describe the visible feature or trend, then explain what it means for the research question as far as the evidence allows.
-Leave the details needed to decode the display to the [caption](report-composition.md#captions-and-receiving-context).
-For example, introduce the comparison with “Figure … compares RMSE across methods as τ varies.”
-Follow with a supported observation, such as “The results show that RMSE generally decreases over the scanned range.”
-Cite the supporting figure or table explicitly from the body and adapt the opening and paragraph structure to the argument.
+Cite the supporting figure or table explicitly in the body. When introducing a comparison, identify the quantities compared and what varies.
+Describe the main observation separately from its supported interpretation for the research question.
+For example, when six times are plotted, “図1（右）では，指数成長期に属する5時刻の規格化スペクトルがピーク付近でほぼ重なる．”
+Leave series identification to the display and [caption](report-composition.md#captions-and-receiving-context) unless the argument depends on a particular series.
 Distinguish prior knowledge from what the new results establish.
 Use equations and algorithms for definitions and procedures, tables and captions for shared conditions, and the body for comparisons and interpretations.
 
-Introduce symbols in order of use and state what a key equation defines or computes and how it follows.
-Pair signs, thresholds, and inequalities with prose identifying the quantities compared and the conditions under which each relation holds.
+Introduce symbols in order of use and make the purpose of each key equation clear.
+Explain a sign, threshold, or inequality when its meaning or range of validity would otherwise be unclear.
+For example, with −Πᵘ in the mean-flow balance and +Πᵘ in the variance balance, explain the transfer direction without narrating the cancellation.
+“Πᵘ > 0 は平均流から分散への運動エネルギの輸送を，Πᵘ < 0 は逆向きの輸送を表す．”
 When the criterion changes with scale or averaging, distinguish the two conditions and explain why the difference matters.
-Omit familiar background and literal paraphrases of definitions for readers who already know the basics.
+Omit familiar background and literal paraphrases of definitions or algebra readers can follow directly.
 Supply the background a novice audience needs to follow the argument.
-For any audience, retain study-specific definitions, consequential intermediate steps, the justification for approximations, and physical implications that are hard to infer from the formula alone.
-Refer explicitly to the existing equation, algorithm, table, or caption instead of repeating its definitions, steps, or common conditions.
-Restate a condition or explain a formula in the body when it changes the comparison's meaning or supplies a non-obvious interpretive link.
+Retain study-specific definitions, consequential steps, reasons for approximations, and the physical or statistical meaning readers need.
+Refer back to an equation, algorithm, table, caption, or earlier observation when repeating symbols, definitions, steps, or shared conditions would add nothing.
 
 Give each sentence one job and state the result, condition, or action directly.
 Use negation where it expresses a distinction that matters to the claim.
-Keep each essential condition where it is used and limit qualifications to cases that affect interpretation or reproduction.
+Draw attention to points readers may miss when they affect the reasoning that follows. Avoid adding “注意する” by habit.
 State a common observation resolution when it defines a comparison, and specify discretization or estimator settings when they affect interpretation or are needed to reproduce a reported result.
 Leave work history such as “we performed additional analysis” or “we reused existing results” out of the body when it does not change the meaning of the results.
 While drafting explanatory lists, keep them visible to the reader unless the author chooses to omit them.
@@ -126,8 +133,19 @@ For Japanese section headings, prefer noun phrases that describe the section's c
 
 Use one sentence per source line for natural language that you touch, including body text, captions, explanatory lists, and TODOs written in prose.
 Keep code, data, and equations in their appropriate syntax and layout.
-In Japanese prose, make a display equation part of the sentence, for example by putting `量を` before the equation and `と定義する．` after it.
+In Japanese prose, make each displayed equation part of a sentence and keep each quantity's name and defining operation beside its formula.
 Omit a period at the end of the display when its sentence continues below it.
+For example, with braces denoting an ensemble average, define the stress before using it to introduce the local error flux.
+
+```typst
+速度の共分散の符号を反転して，応力を
+$ tau_(i j)^u colon.eq {u_i} {u_j} - {u_i u_j} $
+とおく．
+この応力と平均流のひずみ速度を縮約して，局所誤差流束を
+$ Pi^u colon.eq {S_(i j)} tau_(i j)^u $
+と定義する．
+```
+
 Follow the author's spacing around English terms and inline math in Japanese text.
 Use Typst's nonbreaking space where a Japanese reference attaches to the preceding phrase (`〜で~#eqref(<eq:…>)の`), between a figure number and its panel (`#ref(<fig:…>)~(b)`), and in a source equation reference such as `式~(33)`.
 Follow the surrounding text's spacing when a reference starts a sentence or occurs between English words.

@@ -48,15 +48,24 @@ When the original notation differs, make the [conversion](writing-and-tables.md#
 Check the caption against the displayed axes and each plotted statistic or event against its definition, including the defining equation where applicable.
 Check that readers can see the evidence for each observation attributed to the displayed panels.
 If identifying a period or condition requires other evidence, cite the relevant source passage or data separately.
+When a numerical claim relies on another part of the original work and the plot alone cannot establish the value, give the citation and the table, section, or other precise locator in a footnote or parentheses beside the claim.
+For example, “指数成長期はおよそ 0.2 ≤ τ ≤ 2.9 である（Ge らの Table 2）．”
+A source comment alone leaves readers unable to check those bounds.
 If that evidence is unavailable, limit new text to what readers can verify from the panels. For an existing claim, identify the unsupported part and show the original and proposed wording, with the change in scope, for the author to confirm before updating the caption or body.
 A missing condition alone does not require adding or redrawing a figure.
 
-Give the axes, quantities, and conditions needed to read the figure in the caption, leaving the comparison, observation, and interpretation to the [body](writing-and-tables.md#prose-and-notation).
-Identify the meanings of rows, columns, panel identifiers, markers, line styles, and insets, using explicit shared references where appropriate; keep legend samples consistent with the actual data display.
-Put long explanations and redundant drawing titles in the body or caption and define shared conditions once with an explicit cross-reference.
-Do not repeat unchanged defaults, series counts, or every scanned value associated with markers in each caption.
-Reference an existing settings table or an earlier caption for shared definitions, keeping changed conditions and figure-specific meanings explicit.
-For example, “Shared settings and marker-to-τ mappings follow the caption of Figure …; here the horizontal axis varies k.”
+Use the caption to supply what the axes, labels, and legend leave unclear about quantities, conditions, panel rows and columns, identifiers, insets, or series.
+Keep necessary legend keys and match their samples to the plotted markers and lines.
+Move long explanations and redundant drawing titles out of the plot and keep their useful content in the body or caption.
+Avoid repeating unchanged defaults or series counts in each caption.
+List tick values, colors, or individual times only when needed to decode the display or support the [comparison or interpretation in the body](writing-and-tables.md#prose-and-notation).
+
+State shared conditions and definitions needed for comparison or interpretation once in the report.
+Refer to the relevant passage, equation, settings table, or earlier caption and identify any changed conditions.
+Check whether the normalization denominator matters to the claim.
+For example, a constant positive divisor leaves the slope of log energy against time unchanged but affects absolute levels.
+A time-dependent divisor can change the slope itself.
+
 Retain the independently necessary quantities, units, and series information in standalone outputs when report captions permit shorter report labels.
 Use existing caller settings or wrappers to distinguish report and standalone display without imposing a new API.
 If those displays cannot be separated within scope, resolve the affected output requirement before removing standalone information.
@@ -93,6 +102,8 @@ Continue independent work and preserve the jointly affected successful artifacts
 After a change to a final loaded input or metadata, rerun affected checks before updating successful identities; reuse unaffected evidence when its inputs, target tree, and material environment assumptions remain unchanged.
 
 Check meaning as well as compilation: question/answer support, saved numbers and conditions, consistent quantity symbols and definitions across body/equations/axes/legends/captions, units, statistic names and scope, comparison direction, coverage, and body/caption/panel references.
+Trace quantitative claims to the saved results or original sources and check that readers can locate supporting values taken from outside the cited panels.
+Follow cross-references in the rendered report to confirm that readers can recover the definitions and conditions needed to interpret or reproduce the comparison.
 Distinguish notation-only changes from coordinate conversions; confirm conversion conventions and affected coordinates through [Display Quantities and Axes](../../creating-and-editing-typst-figures/references/presentation-and-layout.md#display-quantities-and-axes).
 Keep any claim pending author confirmation visible in the verification report and identify the unresolved evidence or decision.
 For presentation-only changes, compare scientific input bytes before and after and reconcile displayed values and selections with the saved source; hashes alone do not establish numerical correctness.
