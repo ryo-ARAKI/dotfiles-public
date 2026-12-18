@@ -46,29 +46,29 @@ class CodexConfigTests(unittest.TestCase):
         subagent = tomllib.loads((config_root / "subagent.config.toml").read_text(encoding="utf-8"))
         reviewer = tomllib.loads((config_root / "reviewer.config.toml").read_text(encoding="utf-8"))
 
-        self.assertEqual(standard["model"], "gpt-6.2-sol")
-        self.assertEqual(standard["model_reasoning_effort"], "medium")
-        self.assertEqual(standard["plan_mode_reasoning_effort"], "medium")
-        self.assertEqual(standard["service_tier"], "default")
-        self.assertEqual(standard["agents"]["default_subagent_model"], "gpt-6-luna")
-        self.assertEqual(standard["agents"]["default_subagent_reasoning_effort"], "medium")
+        for name, profile, model, effort in (
+            ("default", standard, "gpt-6.3-astra", "medium"),
+            ("quick", quick, "gpt-6.1-terra", "medium"),
+            ("deep", deep, "gpt-6.3-astra", "max"),
+            ("subagent", subagent, "gpt-6.3-astra", "medium"),
+            ("reviewer", reviewer, "gpt-6.3-astra", "max"),
+        ):
+            with self.subTest(profile=name):
+                self.assertEqual(profile["model"], model)
+                self.assertEqual(profile["model_reasoning_effort"], effort)
+                self.assertEqual(profile["plan_mode_reasoning_effort"], effort)
+                self.assertEqual(profile["service_tier"], "fast")
+
+        self.assertTrue(standard["features"]["fast_mode"])
+        self.assertEqual(standard["agents"]["default_subagent_model"], subagent["model"])
+        self.assertEqual(
+            standard["agents"]["default_subagent_reasoning_effort"], subagent["model_reasoning_effort"]
+        )
         self.assertEqual(standard["agents"]["reviewer"]["config_file"], "reviewer.config.toml")
-        for profile in (quick, deep, subagent, reviewer):
-            self.assertEqual(profile["service_tier"], "default")
-        self.assertEqual(quick["model"], "gpt-6.1-terra")
-        self.assertEqual(quick["model_reasoning_effort"], "medium")
-        self.assertEqual(quick["plan_mode_reasoning_effort"], "medium")
-        self.assertEqual(deep["model"], "gpt-6.2-sol")
-        self.assertEqual(deep["model_reasoning_effort"], "max")
-        self.assertEqual(deep["plan_mode_reasoning_effort"], "max")
-        self.assertEqual(subagent["model"], "gpt-6-luna")
-        self.assertEqual(subagent["model_reasoning_effort"], "medium")
-        self.assertEqual(subagent["plan_mode_reasoning_effort"], "medium")
-        self.assertEqual(reviewer["model"], "gpt-6.2-sol")
-        self.assertEqual(reviewer["model_reasoning_effort"], "high")
-        self.assertEqual(reviewer["plan_mode_reasoning_effort"], "high")
         self.assertEqual(reviewer["default_permissions"], ":read-only")
+        self.assertTrue(reviewer["developer_instructions"].strip())
         self.assertNotIn("approval_policy", reviewer)
+
     def test_public_config_uses_auto_review_with_explicit_authorization(self) -> None:
         repo_root = Path(__file__).resolve().parents[1]
         config_path = repo_root / "config" / "codex" / "config.public.toml"

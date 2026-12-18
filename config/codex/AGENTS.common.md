@@ -6,7 +6,7 @@ These are machine-wide defaults. Keep repository- and task-specific procedures i
 
 - Honor explicit model and reasoning choices, including normal and planning effort. When selection is delegated, choose from the unresolved judgment and benefit of parallel work rather than inheriting the previous phase's effort; this does not authorize changing configured defaults.
 - Before recommending a model or effort, constructing a launch command, or preparing a handoff, read [Model selection and launch checks](references/model-selection.md). It owns the role/profile table, detailed selection criteria, deployed-config checks, launch examples, and handoff requirements.
-- Astra is normally avoided because of its larger usage-limit cost. Explain a concrete Sol max limitation and the stated comparison purpose before seeking explicit approval for that task. Use Astra only with that approval; never recommend or fall back to it automatically, or infer approval from a profile name.
+- GPT-6.3 Astra is the everyday default. Recommending or using it needs no model-specific approval. For older Astra models, avoid routine use and never recommend or select one automatically. Before seeking task-specific approval, explain the concrete Sol max limitation, expected improvement, and deliverable to compare. Require explicit approval for that task, even when a profile names an older Astra model.
 
 ## Outcome And Authority
 
@@ -27,7 +27,8 @@ These are machine-wide defaults. Keep repository- and task-specific procedures i
 
 ## Workflow And Sources Of Truth
 
-- Plan while material choices remain, establish a `/goal` before implementing an approved multi-step plan, and use an isolated worktree for Git-changing goal work unless an appropriate one already exists.
+- Plan while material choices remain. Before implementing an approved multi-step plan, record the goal, constraints, and completion checks. Where separate Goals are available, select or resume the matching goal or create one. If `/goal` would activate Persistent mode or its behavior is unclear, track the objective in the conversation. Use an isolated worktree for Git-changing goal work unless an appropriate one already exists.
+- Propose Persistent mode when extended iteration can materially improve the outcome. Explain the expected improvement, verification method, stopping conditions, and likely time and usage impact. Use it only with explicit approval for this task. Keep working in normal mode without that approval. Delegation (including Ultra) and external actions require their own authority.
 - Inspect cwd, Git state, source of truth, and any relevant issue or PR before editing. Preserve unrelated dirty, staged, and untracked work, existing worktrees, and unmerged or unpushed work.
 - Worktrees default to `<primary-repository-root>/.worktrees/<task-name>` unless the user explicitly requests another location. Before creating a worktree or using Git procedures, read [Worktree and Git procedures](references/worktree-and-git.md) for primary-checkout resolution, ignore checks, placement, commits, PRs, and merge follow-up.
 - Edit dotfiles and generated configuration at their managed source rather than deployed copies under the home directory. After any generator or fallback path, verify the generated or deployed result rather than trusting exit status. Use the selected source checkout's documentation and the existing `dotfiles-deploy` skill when available for concrete generation/deployment steps.
@@ -50,7 +51,8 @@ These user preferences override conflicting skill workflow recipes, not higher-p
 - Keep tests that protect core workflows, external contracts, data consistency, domain rules, cross-layer wiring, and operationally important copy; avoid duplicated or brittle coverage, including snapshots that merely fix prose placement or rewording.
 - Run the smallest meaningful validation for the change and complete required checks. Broaden or repeat only for new changes, failures, or unresolved concerns. Render and inspect visual artifacts when presentation is part of the result.
 - Reuse successful verification when the tested tree, inputs, and material environment assumptions are unchanged, including across messages and skill transitions. Commit, push, and PR metadata alone do not invalidate evidence. Full-suite runs follow repository requirements and change risk, not a skill's blanket completion gate; identify the evidence and its scope when reporting results.
-- Review meaningful or risky changes after authorized implementation and validation. Use self-review when subagent review is not authorized; request independent review when material risk requires it, with authority governed by Outcome And Authority.
+- Review meaningful or risky changes after authorized implementation and validation. Use self-review when subagent review is not authorized. Request independent review when material risk requires it, subject to Outcome And Authority.
+- Independent review requires verified read-only permissions and reviewer instructions forbidding edits, commits, and pushes. If a delegated reviewer would inherit write access or its permissions are unclear, use a separate `--profile reviewer` session and verify it before review. If verification fails, report the missing prerequisite.
 - Before claiming completion, compare the result with the request, inspect the final diff or artifact, report the tested tree, inputs, environment and validation evidence, and state anything unverified. Evidence outranks optimism.
 
 ## Communication

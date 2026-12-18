@@ -67,8 +67,8 @@ and concrete file paths. Write task instructions, not a conversation summary.
 Use `unknown` for
 unavailable values and `none` for intentionally absent values. Use
 `handoff_path` for the route from planning to execution: `direct-goal` when the
-next session should create a `/goal` directly from this handoff, `issue-goal`
-when the next session should read an issue before creating a `/goal`,
+next session can work from the recorded objective, `issue-goal` when the next
+session should read an issue before starting the work,
 `issue-only` when the next session should create or update the issue and stop,
 and `pr` or `review` for those specialized phases. Use `handoff_reason` for why
 a fresh session is being used, such as context budget, switching profile, PR
@@ -88,33 +88,33 @@ prerequisite before constructing the recommendation; do not infer its details.
 
 Keep the output fields above unchanged. Record the next unresolved judgment in
 `model_selection_reason`, actual delegation authority in `delegation_authority`,
-and the deployed config root, base/profile values, required overrides, and
-unverified checks in `launch_config_check`. Make `launch_command` agree with the
-profile, actual model ID, and both recorded efforts.
+and the config root, base/profile values, effective speed and permissions,
+required overrides, and unverified checks in `launch_config_check`. Record
+Persistent mode availability and activation there, and the scope of any
+explicit approval in `user_confirmations`. Make `launch_command` agree with the
+profile, actual model ID, both efforts, and selected speed. For independent
+review, check the reviewer's effective permissions and instructions before
+assigning work, including when a separate reviewer session is needed.
 
-Set `recommended_mode:` from the phase:
+Choose `recommended_mode` for the destination session.
 
-- `phase=research` -> `/plan`
-- `phase=issue` -> `/plan`
-- `phase=implementation` -> `/goal`
-- `phase=pr` -> `/goal`
-- `phase=review` -> `/goal`
+- Use `/plan` for research, issue preparation, or unresolved material choices.
+- Use `/review` for a fresh code review after the reviewer checks pass.
+- For implementation, PR work, and review follow-up, use `normal` unless a
+  separate Goal is available or Persistent mode has explicit task approval.
+  Use `/goal` for a separate Goal only after verifying its behavior.
+- Recommend `persistent` only for approved extended iteration. Carry over the
+  expected benefit, verification method, time and usage tradeoff, and stopping
+  conditions. Check activation before using a toggle. On supported clients
+  `/goal` can enable Persistent mode, and `/goal <objective>` can send plain
+  text. A phase or handoff path alone never authorizes that switch.
 
-Use `/plan` when the next session still needs to settle scope, policy, or user
-choices before editing. Use `/review` instead of `/goal` only when the task is
-to perform a fresh code review, not to address existing review feedback.
-
-For `/goal`, include concrete `active_goal:`, `goal_action:`, `goal:`, and
-`done_when:` fields. Set `goal_action: create` when no active goal exists,
-`select` when an existing goal should be chosen, and `continue` when the current
-goal should be resumed. For `/goal` work touching Git, use the current
-app-managed or user-specified worktree when one exists; otherwise tell the next
-session to create or verify an isolated worktree before editing.
-
-Use `handoff_path: direct-goal` when `/plan` has settled enough detail to
-implement without creating a GitHub issue. Use `handoff_path: issue-goal` when a
-GitHub issue is the durable implementation contract. Both are valid routes:
-`/plan` -> `/goal` and `/plan` -> issue -> `/goal`.
+Always include `goal` and `done_when` for multi-step work. When separate Goals
+are supported, verify `active_goal` and set `goal_action` to `continue`, `select`,
+or `create` as appropriate. If the destination has no separate Goal or support
+is unknown, use `goal_action: none` and track the objective in the conversation.
+For Git changes, use an appropriate existing isolated worktree or follow
+the Working Agreements to create one before editing.
 
 Keep `first_commands` limited to confirmation commands such as `pwd`,
 `git status`, issue/PR inspection, and targeted file reads. Do not include
@@ -151,7 +151,7 @@ issue is ready. Include:
 
 - the repository and issue command or issue number to inspect
 - the problem statement, intended outcome, acceptance criteria, and out of scope
-- implementation notes that are specific enough for a future `/goal`
+- implementation notes and completion checks for the next session
 - open questions that still need user confirmation before implementation
 - the recommended `/new` prompt for the implementation session
 
@@ -174,8 +174,7 @@ Include:
 
 Make `next` a concrete implementation checklist. If `handoff_path: issue-goal`
 or `issue_or_pr` names an issue, tell the next session to inspect the issue and
-resolve any implementation-blocking details with the user before creating the
-`/goal`.
+resolve any implementation-blocking details with the user before editing.
 
 For Codex plugin or config changes, include a verification step that checks the
 actual Codex-visible state, such as `codex plugin list --json`, after applying
@@ -234,13 +233,12 @@ Recommended next session:
 <one sentence explaining model_selection_reason and any selection still needing verification>
 
 Initial prompt:
-/tmp/codex-handoff.md を読んで、そこに書かれた recommended_mode、phase、handoff_path、goal_action、next に従って作業してください。recommended_mode が /goal なら active_goal と goal_action を確認し、必要なら goal と done_when から /goal を作成または選択してください。handoff_path が issue-goal なら issue_or_pr のissueも確認し、実装を妨げる未確定事項を対話的に詰めてから /goal を作成してください。まずcwd、git状態、source_of_truth、関連issue/PR状態を確認し、巨大出力は要約してください。
+/tmp/codex-handoff.md を読み、cwd、git 状態、source_of_truth、関連 issue/PR を確認し、長い出力は要約してください。recommended_mode、phase、handoff_path、next に従い、issue-goal では先に issue を読み、実装を左右する未決事項を一問ずつ確認してください。承認済みの作業は goal と done_when に従って進めてください。独立した Goal が使える場合は active_goal と goal_action を確認してください。持続モードは対象作業への明示承認と現在の状態を確認し、未承認なら持続モードを起動する /goal や /persistent は使わないでください。
 ```
 
-For `handoff_path: direct-goal`, phrase the initial prompt around creating or
-continuing a `/goal` from `/tmp/codex-handoff.md`. For `handoff_path:
-issue-goal`, include the issue number and ask the next session to inspect the
-issue before creating the `/goal`. For `handoff_path: issue-only`, report the
+For `handoff_path: direct-goal`, use the objective in the handoff. For
+`handoff_path: issue-goal`, include the issue number and ask the next session
+to inspect it before starting work. For `handoff_path: issue-only`, report the
 issue number and the recommended `/new` prompt for the future implementation
 session instead of implying that implementation should start immediately.
 
