@@ -1,6 +1,6 @@
 # REVTeX and latexdiff Troubleshooting
 
-Use this reference only after the immutable raw latexdiff source fails or hangs. Make repairs in a separately named compatible copy, record them, and keep the raw file and its checksum unchanged.
+Use the diagnostic and compatibility sections for failed or hanging builds. Use [Warning Triage](#warning-triage) when relevant warnings remain after a full build. Make evidence-backed repairs in a separately named compatible copy and record them. Keep the immutable raw file and its checksum.
 
 ## Diagnose Before Repairing
 
@@ -43,7 +43,7 @@ Do not apply this pattern merely because the document uses REVTeX; require the m
 
 ## Warning Triage
 
-Treat `LaTeX Error`, package errors, emergency stops, fatal errors, undefined-reference summaries, and undefined-citation summaries as failures. Treat multiply-defined citation/label warnings as reviewable warnings only when every key comes from intentionally retained old/new bibliography material and the final report records the count and reason. Re-run enough passes for references to settle; do not hide warnings by deleting log lines or globally suppressing diagnostics.
+Inspect the final TeX log after references settle, including individual undefined-reference and citation warnings that the verification helper may miss. Treat these unresolved warnings, undefined-reference or citation summaries, `LaTeX Error`, package errors, emergency stops and fatal errors as failures. Treat multiply-defined citation/label warnings as reviewable warnings only when every key comes from intentionally retained old/new bibliography material and the final report records the count and reason. Re-run enough passes for references to settle; do not hide warnings by deleting log lines or globally suppressing diagnostics.
 
 ## Failed Completion Patterns
 
