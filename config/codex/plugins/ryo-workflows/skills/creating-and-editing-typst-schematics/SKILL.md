@@ -10,7 +10,7 @@ Qualitative curves belong here; measured or computed data plots use the numerica
 
 ## Scope and mode
 
-- **New figure:** establish meaning and receiving conditions; offer 2–3 distinct compositions as static PNG previews. For figures Schemock can represent, also supply format-v2 JSON for direct browser edits and wait for the user's adopted composition before final Typst production. For unsupported content, agree on a hybrid or static-draft route as described in [Layout mockups](references/layout-mockups.md).
+- **New figure.** Establish the required elements, relationships and receiving conditions. Use available drawing tools to render 2–3 complete PNG proposals with distinct reading paths or grouping. Explain the differences and recommend one with a reason tied to meaning or readability. Ask the user which composition to adopt and wait for that choice before producing the final Typst. Use [Schemock](references/layout-mockups.md) when the user requests direct browser editing or supplies an existing editable JSON handoff.
 - **Revision:** use the latest source, output, and user edits to identify the requested delta and any source/output mismatch.
   Local corrections need no new composition proposals or browser round trip.
 - **Read-only review:** inspect source, scientific meaning and rendered output; return evidence and gaps without changing delivered files.
@@ -27,7 +27,7 @@ Use fixed default outer padding for mockups; Codex handles aspect-ratio requests
 | Need | Source |
 | --- | --- |
 | Choose a composition, shape language, visual emphasis, colors and spacing, or check scientific meaning | [Diagram design](references/diagram-design.md) |
-| Proposals, browser editing, snapshot validation, redraw, coordinate cleanup | [Layout mockups](references/layout-mockups.md); the fixed Schemock release when used |
+| Requested browser editing or existing Schemock JSON, including snapshot validation and exchange | [Layout mockups](references/layout-mockups.md); the fixed Schemock release when used |
 | Generating source for a person to edit | [Editable Typst source](references/editable-typst-source.md) |
 | Drawing, package choice, anchors, curves, images, standalone/import boundary | [Typst recipes](references/typst-recipes.md) and its four runnable examples |
 | Numerical plots in a mixed figure | [Create and Edit Typst Figures](../creating-and-editing-typst-figures/SKILL.md) for the numerical portion |
@@ -38,8 +38,7 @@ Read only the relevant references; reading does not activate another workflow.
 
 ## Completion
 
-For a new figure, the flow is scientific brief → composition proposals → user edits or feedback ⇄ agent updates → explicitly adopted composition → agreement on publication refinements → hand-editable Typst → receiving-size verification. When Schemock is used, the exchange and adoption contracts are in [Layout mockups](references/layout-mockups.md); a saved or exported file is neither a transfer nor proof of adoption.
-Before first producing Typst from an adopted mockup, propose concrete publication refinements with their reasons and agree them interactively with the user. Preserve adopted text except for agreed changes, scientific meaning, deleted elements as absent, explicit constraints, and the adopted composition's grouping and reading path. Show changes to the reading path, grouping, panel structure, or scientifically meaningful encoding beside the adopted draft and obtain agreement before applying them; ask when intent cannot be determined. An existing Typst figure's local revision follows the requested delta without a new refinement proposal or adoption checkpoint.
+Save the adopted preview and its assets. After adoption, proceed through editable Typst production, actual-size verification and any needed corrections. Adjust spacing, alignment, wrapping and contrast while preserving adopted text, scientific meaning, reading order, grouping, fixed constraints and deletions. If finishing requires a change to any of those decisions, show the proposed difference and reason and confirm it before applying it. A saved or exported draft alone does not establish adoption.
 
 For creation and revision, verify required elements/relationships, standalone compilation, and affected receiving contexts.
 Inspect PDF page count/dimensions, extracted labels and rendered pages at publication size; compare meaning and composition with the adopted draft when available and assess visual hierarchy and legibility at the intended size.

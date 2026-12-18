@@ -34,9 +34,8 @@ Past figures inform meaning and author intent; their coordinates, libraries, mas
 If the topic is not yet chosen, offer a few concrete subjects with a recommendation.
 Once a subject is chosen, make provisional compositions with explicit assumptions; settle scientific claims before drawing them, and settle receiving dimensions before final-size verification.
 
-For a new composition, show 2–3 alternatives with different grouping or reading paths, not merely different colors.
-Supply static previews as the basic comparison medium and, when Schemock can represent the content, versioned JSON for direct adjustment in the fixed offline app.
-Use [Layout mockups](layout-mockups.md) for the editing/review checkpoint.
+Render 2–3 complete PNG alternatives using available drawing tools, including for image composites and set diagrams. Compare grouping, reading paths, meaningful relations and legibility at the receiving size. Recommend the composition that best fits the figure's question and constraints and explain why. Color variants of the same layout count as one composition.
+Use [Layout mockups](layout-mockups.md) for requested browser editing or an existing editable Schemock JSON handoff.
 
 ## Visual form from the author's reference schematics
 

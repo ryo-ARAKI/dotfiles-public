@@ -1,6 +1,6 @@
 # Typst source for hand editing
 
-For a new figure, use the explicitly adopted composition, including the selected JSON variant's current state when Schemock is used, as the starting point. Preserve the scientific contract, composition and explicit fixed constraints while refining the visual design as described in [Layout mockups](layout-mockups.md#adoption-and-production). For a revision, start with the latest source and preserve unrelated content and geometry while applying the requested delta.
+For a new figure, use the explicitly adopted PNG composition and assets as the starting point, including the selected JSON variant's current state when [Schemock](layout-mockups.md#adoption-and-production) is used. Finish the source after adoption. If finishing requires changing adopted wording, meaning, reading order, grouping or fixed constraints, show the difference and reason and confirm it first. For a revision, start with the latest source and limit changes to the requested delta.
 Deliver publication-quality, figure-specific Typst that a person can adjust directly. Retain any adopted draft and original JSON unchanged as provenance; the ordinary delivered figure should compile without a coordinate snapshot.
 A JSON-backed renderer is useful for intermediate comparison or an explicitly requested data-driven workflow.
 
@@ -28,7 +28,7 @@ Give the palette useful names. Preserve explicitly fixed colors and scientifical
 When using Schemock coordinates in CeTZ, convert its top-left, y-down coordinates using y_up = frame_height - y_down, applying group offsets once and converting both rectangle corners; choose a meaningful shared anchor.
 Use a manageable physical or normalized scale and derive related positions from common boundaries, centers or spacing.
 Separate schematic drawing coordinates from measured k, energy, time or other scientific values.
-For new figures, refine positions, curves and spacing for legibility and coherence according to the agreed refinements, without changing the scientific contract, adopted composition or explicitly fixed geometry. For revisions, limit such changes to the requested delta. Avoid arbitrary rounding or fitting that damages meaningful features.
+For new figures, refine positions, curves, spacing, alignment, text wrapping and contrast for legibility within the adopted composition and constraints. For revisions, limit such adjustments to the requested delta. Avoid arbitrary rounding or fitting that damages meaningful features.
 Use the agreed receiving aspect ratio and sufficient outer padding; adjust draft padding when publication-size layout requires it without changing the agreed composition.
 Codex chooses physical output dimensions and scale for the receiving context; the mockup does not expose these as user controls.
 When producing a fitted standalone figure, include the agreed outer padding in the figure body and use zero additional page margin by default to avoid adding it twice.

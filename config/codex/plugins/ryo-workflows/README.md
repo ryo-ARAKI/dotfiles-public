@@ -16,7 +16,7 @@ A skill supplies domain knowledge; it does not grant additional permissions or t
 - `dotfiles-deploy`: managed-source generation, layered planning, and authorized deployment.
 - `creating-arxiv-diff-pdfs`: complete PDFs from official arXiv source versions, preserving raw latexdiff output and checking first/middle/last pages.
 - `creating-and-editing-typst-figures`: creation, revision, or read-only scientific review of numerical figures in reports, standalone sources, or existing bundles, with input preservation and scoped numerical/rendering checks.
-- `creating-and-editing-typst-schematics`: hierarchy, process, flow, set, and image-composite diagrams; static proposals and a self-contained browser editor, versioned layout handoff, tidy Typst coordinates, and receiving-size review.
+- `creating-and-editing-typst-schematics`: hierarchy, process, flow, set, and image-composite diagrams; 2–3 static PNG proposals for new figures, followed by editable Typst and receiving-size verification after adoption. Schemock JSON supports requested direct browser editing and existing editable handoffs.
 - `pack-research-results`: selection and transfer preparation of saved calculation results, receipt validation, and integration with existing inputs; retains individual values, original metadata, provenance, and relocation checks, and supports instructions-only requests.
 - `export-editable-typst-figures`: portable, editable source/data/helper bundles with extraction history, dependency, relocation, and recipient-integration checks.
 - `writing-typst-research-reports`: new reports, revisions, and read-only reviews connecting research questions, scientific evidence, prose, tables, and report composition while inheriting document formatting.
