@@ -1,7 +1,7 @@
 {
   "name": "ryo-workflows",
   "version": "0.1.1",
-  "description": "Reusable dotfiles, arXiv diff PDF, research result packaging and integration, Typst research reports, English paper proofreading, scientific figure creation/editing/review and packaging, browser-editable Typst schematics, and travel-calendar workflows.",
+  "description": "Reusable dotfiles, arXiv diff PDF, research result packaging and integration, Typst research reports, mathematical derivations, English paper proofreading, scientific figure creation/editing/review and packaging, browser-editable Typst schematics, and travel-calendar workflows.",
   "author": {
     "name": "Ryo"
   },
@@ -15,6 +15,8 @@
     "typst",
     "research",
     "reports",
+    "mathematics",
+    "derivations",
     "english",
     "proofreading",
     "manuscripts",
@@ -34,7 +36,7 @@
   "interface": {
     "displayName": "Ryo Workflows",
     "shortDescription": "Reusable dotfiles, document, and travel workflows for Codex.",
-    "longDescription": "Reusable workflows for managed dotfiles deployment, complete arXiv source-version diff PDFs, selecting and packing saved research results for transfer, validating receipts and integrating them with existing inputs, drafting remote-agent instructions for these operations, writing or reviewing Typst research reports, proofreading existing English scientific manuscripts while preserving scientific meaning and explaining important changes in Japanese, creating, editing, or reviewing scientific Typst figures without modifying artifacts in review mode, scientific Typst schematics with PNG composition choices for new figures, editable Typst after adoption, and Schemock JSON for requested browser editing or existing editable handoffs, portable editable figure bundles, and calendar files from travel reservation Markdown.",
+    "longDescription": "Reusable workflows for managed dotfiles deployment, complete arXiv source-version diff PDFs, selecting and packing saved research results for transfer, validating receipts and integrating them with existing inputs, drafting remote-agent instructions for these operations, writing or reviewing Typst research reports, deriving and independently checking equations in mathematical physics and applied mathematics, proofreading existing English scientific manuscripts while preserving scientific meaning and explaining important changes in Japanese, creating, editing, or reviewing scientific Typst figures without modifying artifacts in review mode, scientific Typst schematics with PNG composition choices for new figures, editable Typst after adoption, and Schemock JSON for requested browser editing or existing editable handoffs, portable editable figure bundles, and calendar files from travel reservation Markdown.",
     "developerName": "Ryo",
     "category": "Productivity",
     "capabilities": [
@@ -49,6 +51,7 @@
       "Create, edit, or review a scientific Typst figure",
       "Package editable Typst figures",
       "Write or review a Typst research report",
+      "Derive and independently check an equation",
       "Proofread an English paper and explain changes in Japanese",
       "Create calendar files from travel reservations",
       "Package or receive and integrate saved research results",
