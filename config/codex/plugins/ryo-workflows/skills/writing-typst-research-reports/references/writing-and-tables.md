@@ -12,7 +12,9 @@ Work in the editable Typst manuscript from the first stage. Limit edits to the r
    In bullets, explain the role and physical or statistical meaning of the key equations.
 3. **Figure selection.** Recommend which [candidate figures](report-composition.md#figure-selection-and-display-requirements) to use or omit and why. Identify the comparison and display requirements for each proposed figure.
 4. **Figures and discussion.** Integrate the adopted figures and captions. In separate bullets, distinguish what the panels show from interpretations, hypotheses and limits. Cite other evidence for claims the panels cannot establish.
+   If a central interpretation depends on distinguishing competing explanations, use [Review Scientific Claims](../../review-scientific-claims/SKILL.md) for that inference.
 5. **Prose and final checks.** Turn the agreed material into connected prose and conclusions, preserving the scope and strength of the claims.
+   Reuse the discussion's findings. If a conclusion extends beyond the evidence already assessed, [review the additional inference](../../review-scientific-claims/SKILL.md) and bring any proposed change of meaning to the author for approval.
    Reconcile the questions, answers, evidence, notation and references throughout the report. Complete [whole-document validation](report-composition.md#report-validation) and fix issues within scope.
 
 Before stage 5, keep explanations in visible bullets. Short sentences needed to define quantities, introduce display equations or caption figures are appropriate.
