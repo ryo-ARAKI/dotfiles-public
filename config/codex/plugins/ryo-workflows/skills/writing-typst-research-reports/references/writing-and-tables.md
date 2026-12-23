@@ -8,6 +8,7 @@ Work in the editable Typst manuscript from the first stage. Limit edits to the r
    Distinguish prior findings, new results and hypotheses. Leave detailed derivations, figure production and body prose for later.
 2. **Equations and interpretation.** Add display equations with consistent notation, definitions, units, normalization and conditions of validity.
    Show consequential steps and check signs, coefficients, limits and [source conventions](#theoretical-derivations-and-source-conventions).
+   For a nontrivial derivation or a requested independent check, use [Verify Mathematical Derivations](../../verify-mathematical-derivations/SKILL.md) for the affected equations. Include findings and unresolved conditions in the stage review.
    In bullets, explain the role and physical or statistical meaning of the key equations.
 3. **Figure selection.** Recommend which [candidate figures](report-composition.md#figure-selection-and-display-requirements) to use or omit and why. Identify the comparison and display requirements for each proposed figure.
 4. **Figures and discussion.** Integrate the adopted figures and captions. In separate bullets, distinguish what the panels show from interpretations, hypotheses and limits. Cite other evidence for claims the panels cannot establish.
@@ -110,6 +111,9 @@ Distinguish omission from the manuscript, removal from Git tracking, and deletio
 A request to untrack data leaves the actual files in place; physical deletion needs authorization for those targets.
 
 ## Theoretical Derivations and Source Conventions
+
+When an inference depends on a disputed transformation, approximation or implementation, use [Verify Mathematical Derivations](../../verify-mathematical-derivations/SKILL.md) to check it independently.
+Carry the supported conditions and limits into the interpretation. Keep the calculation details in the verification evidence unless readers need them to follow the argument.
 
 For a borrowed claim, start with the exact version of the primary source and the relevant equation, table, or figure panel, alongside the manuscript's definitions.
 Record the version in a Typst comment or existing provenance note when the printed citation and locator suffice or the author requests that placement.
