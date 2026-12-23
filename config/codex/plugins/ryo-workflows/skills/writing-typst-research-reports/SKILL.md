@@ -19,6 +19,12 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 - In writing, revision, and review, judge each explanation by its role in the argument, regardless of length.
   Leave obvious steps to the reader. Make clear what to notice, how it bears on the question, and which conditions and evidence support the interpretation.
 - For new writing, draft within the scope supported by the evidence and distinguish findings from interpretations and proposals.
+  When starting or resuming a new report or a new section or chapter that needs its own outline, follow [Staged Drafting](references/writing-and-tables.md#staged-drafting) for that material.
+  Start from the author's latest edits and confirmed decisions. By default, finish one applicable stage, present the editable Typst draft and checked candidate PDF, and wait for explicit approval before advancing.
+  Keep the outline and explanatory bullets visible until prose is authorized.
+- A request for a specific task or an explicit combination of stages takes precedence over the default sequence. Stop at the requested boundary.
+  Keep consultations in chat and handle ordinary revisions and proofreading directly.
+  Approval to proceed does not authorize changes to existing scientific claims.
 - For an existing manuscript, revise wording and other determinate material within scope. Even when the evidence is clear, obtain the author's agreement before strengthening or weakening a claim or changing its scope or scientific interpretation. Show the original, the counterexample or missing support, the recommended revision and how its meaning differs. Ask one consequential question at a time and continue independent edits while the claim is pending. Apply the agreed change consistently across the affected text, captions and conclusions.
 - For a manuscript review, leave sources and delivered outputs unchanged. Give the location, reason, evidence, and suggested improvement for each finding.
 - Inherit the existing template and basic formatting.
