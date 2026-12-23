@@ -20,6 +20,7 @@ A skill supplies domain knowledge; it does not grant additional permissions or t
 - `pack-research-results`: selection and transfer preparation of saved calculation results, receipt validation, and integration with existing inputs; retains individual values, original metadata, provenance, and relocation checks, and supports instructions-only requests.
 - `export-editable-typst-figures`: portable, editable source/data/helper bundles with extraction history, dependency, relocation, and recipient-integration checks.
 - `writing-typst-research-reports`: new reports, revisions, and read-only reviews connecting research questions, scientific evidence, prose, tables, and report composition while inheriting document formatting.
+- `review-scientific-claims`: read-only assessment of what evidence supports, which assumptions matter and how competing explanations could be distinguished, from research ideas to papers across fields.
 - `verify-mathematical-derivations`: standalone or manuscript-based derivation and independent checks in mathematical physics and applied mathematics, including comparisons with code.
 - `proofreading-english-papers`: proofreading and polishing existing English scientific manuscripts while preserving scientific meaning and evidential scope, with Japanese explanations or requested original/revised comparisons.
 - `extrip-to-ics`: Google Calendar importable ICS files from Japanese train and hotel reservation Markdown, with departure-station and hotel Google Maps links.
@@ -52,6 +53,8 @@ Its completion covers the requested instructions, sealed bundle, or verified inp
 Report work owns research questions, evidence and claims, prose, tables, contextual captions, figure selection, and page composition.
 Its handoff is question and display requirements → figure creation/revision → verified outputs and referenceable caption ingredients → report integration and whole-document checks.
 Existing figures used as-is require only report-side inclusion and interpretation checks.
+[Scientific claim review](skills/review-scientific-claims/SKILL.md) can stand alone or address a specific inference during discussion or conclusion drafting.
+It returns the supported scope, consequential gaps and proposed checks to the author without editing the manuscript or running new analyses.
 [Derivation checks](skills/verify-mathematical-derivations/SKILL.md) return the applicable conditions, analytical evidence, counterexamples, reproducible numerical checks and remaining gaps as relevant.
 Report authors can use this evidence during the equations stage while retaining control over scientific claims and stage approval.
 English proofreading owns language revision within the requested manuscript scope, preserving claim strength, conditions, and references; ambiguous meaning stays unresolved pending an author question.
