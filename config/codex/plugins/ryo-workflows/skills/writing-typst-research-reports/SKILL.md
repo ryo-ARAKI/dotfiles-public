@@ -41,6 +41,7 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 | Work | Reference |
 | --- | --- |
 | Argument, evidence, conditions, or tables | [Writing and Tables](references/writing-and-tables.md) |
+| A requested critical assessment or a disputed inference that could change the answer to the research question | [Review Scientific Claims](../review-scientific-claims/SKILL.md) |
 | Literature synthesis, conclusions, or outlook | [Questions, Answers, and Evidence](references/writing-and-tables.md#questions-answers-and-evidence) |
 | Theoretical derivations or differences between source conventions | [Theoretical Derivations and Source Conventions](references/writing-and-tables.md#theoretical-derivations-and-source-conventions) |
 | A nontrivial derivation or an independent check of an equation or its implementation | [Verify Mathematical Derivations](../verify-mathematical-derivations/SKILL.md) |
