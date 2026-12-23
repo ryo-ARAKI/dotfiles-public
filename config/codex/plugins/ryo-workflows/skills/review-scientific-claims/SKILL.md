@@ -31,6 +31,7 @@ Choose checks that could change the answer.
 - **Comparison.** Match the quantity, baseline, units, normalization, sampling and conditions.
   Check whether the result depends on a selected subset, metric or time window.
   Compare the effect size with uncertainty for that same quantity and the resolution needed for the claim.
+  If unresolved numerical accuracy or sampling uncertainty could change the conclusion, use [Validate Numerical Results](../validate-numerical-results/SKILL.md) on existing evidence only.
   A failure to detect a difference alone leaves equivalence open.
 - **Scope.** Test a universal statement against exceptions within its stated domain.
   For a trend, judge whether exceptions change its direction, magnitude or relevance.

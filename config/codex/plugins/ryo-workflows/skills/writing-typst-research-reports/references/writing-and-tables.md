@@ -97,6 +97,8 @@ Include an isolated example value only if it helps establish or qualify the clai
 Refer to the figure when the trend suffices and list method-specific RMSE values when the argument needs them.
 A small observed change alone proves neither equivalence nor absence of a statistically significant difference.
 Use the existing inferential evidence for such claims; verifying arithmetic on saved values does not authorize recomputing estimators or confidence intervals.
+If discretization, estimator bias or sampling uncertainty could change the comparison, use [Validate Numerical Results](../../validate-numerical-results/SKILL.md) to assess the saved evidence.
+Carry the supported precision and unresolved limits into the current stage. Reuse that assessment for later discussion and conclusions while the evidence and intended use remain the same.
 Choose precision and wording that answer the research question without turning this report's change rates into universal thresholds.
 
 Connect physical or statistical interpretations to the relevant saved results, verified analytical relations, or established model properties, comparing related figures where they clarify the finding.

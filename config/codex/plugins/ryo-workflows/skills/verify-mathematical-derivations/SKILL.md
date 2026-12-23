@@ -44,6 +44,7 @@ Scale the detail to the request. Several conclusions can coexist for the same eq
 
 Distinguish a faulty argument from a false conclusion. Separate mathematical validity, correspondence with a cited source, implementation agreement and physical interpretation.
 For example, an identity can be established while its attribution remains unverified.
+If the question also asks whether a computed solution or estimate is accurate enough for a particular use, assess that result separately with [Validate Numerical Results](../validate-numerical-results/SKILL.md).
 
 Keep reviews read-only. Preserve manuscripts, code and saved results. Checking a formula grants no authority to rerun a research simulation, regenerate estimates or install dependencies.
 If a finding would change an existing scientific claim, show the original, evidence, proposed revision and change in meaning. Obtain the author's agreement before applying it.
