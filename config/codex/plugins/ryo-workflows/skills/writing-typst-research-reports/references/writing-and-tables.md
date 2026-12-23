@@ -1,5 +1,37 @@
 # Writing and Tables
 
+## Staged Drafting
+
+Work in the editable Typst manuscript from the first stage. Limit edits to the requested material.
+
+1. **Outline.** Use section and subsection headings with nested bullets to show the question, argument, evidence and gaps in reading order.
+   Distinguish prior findings, new results and hypotheses. Leave detailed derivations, figure production and body prose for later.
+2. **Equations and interpretation.** Add display equations with consistent notation, definitions, units, normalization and conditions of validity.
+   Show consequential steps and check signs, coefficients, limits and [source conventions](#theoretical-derivations-and-source-conventions).
+   In bullets, explain the role and physical or statistical meaning of the key equations.
+3. **Figure selection.** Recommend which [candidate figures](report-composition.md#figure-selection-and-display-requirements) to use or omit and why. Identify the comparison and display requirements for each proposed figure.
+4. **Figures and discussion.** Integrate the adopted figures and captions. In separate bullets, distinguish what the panels show from interpretations, hypotheses and limits. Cite other evidence for claims the panels cannot establish.
+5. **Prose and final checks.** Turn the agreed material into connected prose and conclusions, preserving the scope and strength of the claims.
+   Reconcile the questions, answers, evidence, notation and references throughout the report. Complete [whole-document validation](report-composition.md#report-validation) and fix issues within scope.
+
+Before stage 5, keep explanations in visible bullets. Short sentences needed to define quantities, introduce display equations or caption figures are appropriate.
+Skip inapplicable stages. A report without equations can move from the approved outline to figure selection. For a figure-free derivation, prose is the next step after the author approves stage 2.
+
+### Decisions and Resumption
+
+At each stage, check the evidence, [inspect the candidate PDF](report-composition.md#report-validation), review the draft and correct issues within scope.
+Present the source and candidate PDF with the changes, checks, open decisions and proposed next step.
+Advance only as far as the author explicitly approves. A request to revise the current stage leaves the next stage pending.
+
+For example, after an outline, “この構成で進めて” authorizes the next applicable stage. “構成から数式と解釈までまとめて” authorizes stages 1 and 2 together.
+“第2節の順序を変えて” calls for a revised outline and another preview. “承認済みの箇条書きを本文にして” goes directly to prose and final checks.
+
+On resumption, compare the [latest manuscript](#current-user-edits-and-material-selection) with the author's instructions, prior decisions and available records.
+A draft's existence alone does not establish approval. Reuse settled work and unchanged verification evidence.
+After a manual edit or a return to an earlier stage, revisit only the affected decisions, dependent material and checks.
+For example, if the author drops a figure, recheck claims that relied on it without restoring the figure or restarting the outline.
+If the next authorized step is unclear and the choice affects the result, ask one focused question and continue independent work within scope.
+
 ## Questions, Answers, and Evidence
 
 For a follow-up, read the preceding report's questions, established findings, unresolved issues, quantities and notation, and level of explanation, then identify the answer added here.
@@ -127,7 +159,7 @@ Use negation where it expresses a distinction that matters to the claim.
 Draw attention to points readers may miss when they affect the reasoning that follows. Avoid adding “注意する” by habit.
 State a common observation resolution when it defines a comparison, and specify discretization or estimator settings when they affect interpretation or are needed to reproduce a reported result.
 Leave work history such as “we performed additional analysis” or “we reused existing results” out of the body when it does not change the meaning of the results.
-While drafting explanatory lists, keep them visible to the reader unless the author chooses to omit them.
+Keep explanatory lists visible during drafting unless the author chooses to omit them. When authorized to write prose, incorporate their content without duplicating the lists.
 When the author changes a term, search the manuscript for the old form and check any remaining uses against the new terminology.
 For Japanese section headings, prefer noun phrases that describe the section's content.
 
