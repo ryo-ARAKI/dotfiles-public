@@ -45,6 +45,7 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 | Literature synthesis, conclusions, or outlook | [Questions, Answers, and Evidence](references/writing-and-tables.md#questions-answers-and-evidence) |
 | Theoretical derivations or differences between source conventions | [Theoretical Derivations and Source Conventions](references/writing-and-tables.md#theoretical-derivations-and-source-conventions) |
 | A nontrivial derivation or an independent check of an equation or its implementation | [Verify Mathematical Derivations](../verify-mathematical-derivations/SKILL.md) |
+| A requested accuracy assessment or a result whose unresolved precision affects the answer | [Validate Numerical Results](../validate-numerical-results/SKILL.md) |
 | Prose, equation formatting, notation, or reference spacing | [Prose and Notation](references/writing-and-tables.md#prose-and-notation) |
 | Figure selection, cited figures, display requirements, captions, placement, page breaks, or PDF validation | [Report Composition](references/report-composition.md) |
 
