@@ -13,7 +13,8 @@ Work in the editable Typst manuscript from the first stage. Limit edits to the r
 3. **Figure selection.** Recommend which [candidate figures](report-composition.md#figure-selection-and-display-requirements) to use or omit and why. Identify the comparison and display requirements for each proposed figure.
 4. **Figures and discussion.** Integrate the adopted figures and captions. In separate bullets, distinguish what the panels show from interpretations, hypotheses and limits. Cite other evidence for claims the panels cannot establish.
    If a central interpretation depends on distinguishing competing explanations, use [Review Scientific Claims](../../review-scientific-claims/SKILL.md) for that inference.
-5. **Prose and final checks.** Turn the agreed material into connected prose and conclusions, preserving the scope and strength of the claims.
+5. **Prose and final checks.** Regroup the agreed bullets by their role in the argument when writing the [body](#prose-and-notation) and conclusions.
+   Preserve the scope and strength of the claims.
    Reuse the discussion's findings. If a conclusion extends beyond the evidence already assessed, [review the additional inference](../../review-scientific-claims/SKILL.md) and bring any proposed change of meaning to the author for approval.
    Reconcile the questions, answers, evidence, notation and references throughout the report. Complete [whole-document validation](report-composition.md#report-validation) and fix issues within scope.
 
@@ -145,6 +146,10 @@ In a read-only review, give the location of the affected equation or claim, the 
 
 ## Prose and Notation
 
+Connect premises, steps and consequences in prose.
+Keep a list when it helps readers compare parallel items such as index classes, cases, orders of operations or research hypotheses.
+A lead-in and a shared predicate can make the whole list part of one sentence. Avoid repeating it in prose.
+
 Cite the supporting figure or table explicitly in the body. When introducing a comparison, identify the quantities compared and what varies.
 Describe the main observation separately from its supported interpretation for the research question.
 For example, when six times are plotted, “図1（右）では，指数成長期に属する5時刻の規格化スペクトルがピーク付近でほぼ重なる．”
@@ -152,29 +157,41 @@ Leave series identification to the display and [caption](report-composition.md#c
 Distinguish prior knowledge from what the new results establish.
 Use equations and algorithms for definitions and procedures, tables and captions for shared conditions, and the body for comparisons and interpretations.
 
-Introduce symbols in order of use and make the purpose of each key equation clear.
+In a theoretical argument, lead from the object of interest through the quantities and their mathematical relations to the consequence and its physical interpretation.
+Use the parts the argument needs, without imposing this sequence on every paragraph.
+Introduce symbols in order of use, make each key equation's purpose clear and explain how the construction of a quantity gives it meaning.
+For example, identify the common factor removed from each contribution and what determines the remaining coefficient.
+`$K_a$は各項への寄与から$A_cal(T) cos phi_cal(T)$をくくり出したときの実係数であり，波数の組，ヘリシティ符号，フィルタスケールだけで決まる．`
+
 Explain a sign, threshold, or inequality when its meaning or range of validity would otherwise be unclear.
 For example, with −Πᵘ in the mean-flow balance and +Πᵘ in the variance balance, explain the transfer direction without narrating the cancellation.
 “Πᵘ > 0 は平均流から分散への運動エネルギの輸送を，Πᵘ < 0 は逆向きの輸送を表す．”
 When the criterion changes with scale or averaging, distinguish the two conditions and explain why the difference matters.
+
 Omit familiar background and literal paraphrases of definitions or algebra readers can follow directly.
-Supply the background a novice audience needs to follow the argument.
-Retain study-specific definitions, consequential steps, reasons for approximations, and the physical or statistical meaning readers need.
+Supply the background a novice audience needs. Retain study-specific definitions.
+Keep assumptions, fixed and varying quantities, consequential steps, reasons for approximations and limits of validity close to the conclusions they affect.
+Detailed derivations can go in an appendix if readers can still follow the inference.
+Weigh the value of a one-use symbol, extra example or repeated display. Preserve verification evidence and reproducibility conditions.
+Style editing alone does not authorize removing figures, tables or supporting evidence.
 Refer back to an equation, algorithm, table, caption, or earlier observation when repeating symbols, definitions, steps, or shared conditions would add nothing.
 
-Give each sentence one job and state the result, condition, or action directly.
+Give each sentence one logical role and state it directly. Keep a condition, operation and consequence together when they form one inference.
 Use negation where it expresses a distinction that matters to the claim.
-Draw attention to points readers may miss when they affect the reasoning that follows. Avoid adding “注意する” by habit.
 State a common observation resolution when it defines a comparison, and specify discretization or estimator settings when they affect interpretation or are needed to reproduce a reported result.
 Leave work history such as “we performed additional analysis” or “we reused existing results” out of the body when it does not change the meaning of the results.
-Keep explanatory lists visible during drafting unless the author chooses to omit them. When authorized to write prose, incorporate their content without duplicating the lists.
 When the author changes a term, search the manuscript for the old form and check any remaining uses against the new terminology.
-For Japanese section headings, prefer noun phrases that describe the section's content.
+
+In Japanese, use concise plain form (常体), precise technical terms and noun-phrase headings that name the subject. Use evaluative modifiers sparingly.
+Choose transitions by function, such as “ここで，” to introduce notation, “すなわち，” to restate a result, “一方，” to contrast cases and “なお，” to add a qualification.
+Reserve “注意する．” for an easily missed point that affects the reasoning.
 
 Use one sentence per source line for natural language that you touch, including body text, captions, explanatory lists, and TODOs written in prose.
 Keep code, data, and equations in their appropriate syntax and layout.
 In Japanese prose, make each displayed equation part of a sentence and keep each quantity's name and defining operation beside its formula.
 Omit a period at the end of the display when its sentence continues below it.
+Match the predicate to the equation's role in the argument. Changing that role can change the claim.
+Typical choices include “を定義する．” for a definition, “と表される．” for a representation, “が得られる．” for a derived result, “を満たす．” or “が成立する．” for a relation and “に注目する．” to focus attention.
 For example, with braces denoting an ensemble average, define the stress before using it to introduce the local error flux.
 
 ```typst
@@ -184,6 +201,23 @@ $ tau_(i j)^u colon.eq {u_i} {u_j} - {u_i u_j} $
 この応力と平均流のひずみ速度を縮約して，局所誤差流束を
 $ Pi^u colon.eq {S_(i j)} tau_(i j)^u $
 と定義する．
+```
+
+When the order of operations changes the interpretation, match each sequence to its term and explain what the differences measure.
+Here the volume average `⟨Pi_c^ell⟩` of the cross term is the sum of the triad contributions `pi_c (cal(T))`, and `⟨…⟩_t` denotes a time average.
+Only the rightmost term takes the absolute value of each contribution before summing.
+
+```typst
+異なる時刻間での相殺を調べるため，不等式
+$ abs(⟨⟨Pi_c^ell⟩⟩_t) <= ⟨abs(⟨Pi_c^ell⟩)⟩_t <= ⟨sum_cal(T) abs(pi_c (cal(T)))⟩_t $
+に注目する．
+左辺，中央，右辺では，それぞれ
+1. 体積平均→時間平均→絶対値
+2. 体積平均→絶対値→時間平均
+3. 絶対値→triad総和→時間平均
+の順で操作を行う．
+中央と左辺の差は，異なる時刻間で相殺した寄与を表す．
+一方，右辺と中央の差は，各時刻にtriad間で相殺した寄与の時間平均を表す．
 ```
 
 Follow the author's spacing around English terms and inline math in Japanese text.
