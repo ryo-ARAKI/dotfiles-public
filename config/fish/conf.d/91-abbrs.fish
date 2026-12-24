@@ -23,7 +23,7 @@ if status --is-interactive
     abbr gdwm 'git diff --no-color --no-ext-diff --no-textconv --word-diff=plain main...HEAD'
     abbr gchk "git checkout"
     abbr gust "git restore --staged"
-    abbr gsav "git stash push -u"
+    abbr gsav "git stash push -u -m"
     abbr gp "git stash pop"
     abbr gr "git rebase"
     abbr gm "git merge"
