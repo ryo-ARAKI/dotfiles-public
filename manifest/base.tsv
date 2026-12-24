@@ -56,6 +56,7 @@ config/codex/plugins/ryo-workflows/skills/extrip-to-ics/SKILL.md	~/plugins/ryo-w
 config/codex/plugins/ryo-workflows/skills/extrip-to-ics/agents/openai.yaml	~/plugins/ryo-workflows/skills/extrip-to-ics/agents/openai.yaml	0644	local
 config/codex/plugins/ryo-workflows/skills/extrip-to-ics/references/events-schema.md	~/plugins/ryo-workflows/skills/extrip-to-ics/references/events-schema.md	0644	local
 config/codex/plugins/ryo-workflows/skills/extrip-to-ics/scripts/build_ics.py	~/plugins/ryo-workflows/skills/extrip-to-ics/scripts/build_ics.py	0644	local
+config/codex/plugins/ryo-workflows/skills/explore-research-perspectives/SKILL.md	~/plugins/ryo-workflows/skills/explore-research-perspectives/SKILL.md	0644	local
 config/codex/plugins/ryo-workflows/skills/review-scientific-claims/SKILL.md	~/plugins/ryo-workflows/skills/review-scientific-claims/SKILL.md	0644	local
 config/codex/plugins/ryo-workflows/skills/review-scientific-claims/references/claim-examples.md	~/plugins/ryo-workflows/skills/review-scientific-claims/references/claim-examples.md	0644	local
 config/codex/plugins/ryo-workflows/skills/validate-numerical-results/SKILL.md	~/plugins/ryo-workflows/skills/validate-numerical-results/SKILL.md	0644	local

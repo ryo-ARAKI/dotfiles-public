@@ -20,6 +20,7 @@ A skill supplies domain knowledge; it does not grant additional permissions or t
 - `pack-research-results`: selection and transfer preparation of saved calculation results, receipt validation, and integration with existing inputs; retains individual values, original metadata, provenance, and relocation checks, and supports instructions-only requests.
 - `export-editable-typst-figures`: portable, editable source/data/helper bundles with extraction history, dependency, relocation, and recipient-integration checks.
 - `writing-typst-research-reports`: new reports, revisions, and read-only reviews connecting research questions, scientific evidence, prose, tables, and report composition while inheriting document formatting.
+- `explore-research-perspectives`: overlooked physical mechanisms in research notes, connections across fields and familiar papers, and a first comparison to distinguish their predictions.
 - `review-scientific-claims`: read-only assessment of what evidence supports, which assumptions matter and how competing explanations could be distinguished, from research ideas to papers across fields.
 - `validate-numerical-results`: fitness of numerical solutions and estimates from simulation, experimental or observational data for a given use and precision.
 - `verify-mathematical-derivations`: standalone or manuscript-based derivation and independent checks in mathematical physics and applied mathematics, including comparisons with code.
@@ -54,6 +55,8 @@ Its completion covers the requested instructions, sealed bundle, or verified inp
 Report work owns research questions, evidence and claims, prose, tables, contextual captions, figure selection, and page composition.
 Its handoff is question and display requirements → figure creation/revision → verified outputs and referenceable caption ingredients → report integration and whole-document checks.
 Existing figures used as-is require only report-side inclusion and interpretation checks.
+[Research exploration](skills/explore-research-perspectives/SKILL.md) asks what the current interpretation or measurement could miss, even before a claim has been formulated.
+It separates the most consequential possibility from the first useful comparison and proposes that comparison without running it.
 [Scientific claim review](skills/review-scientific-claims/SKILL.md) can stand alone or address a specific inference during discussion or conclusion drafting.
 It returns the supported scope, consequential gaps and proposed checks to the author without editing the manuscript or running new analyses.
 [Numerical result validation](skills/validate-numerical-results/SKILL.md) assesses which uses the available accuracy and uncertainty support.
