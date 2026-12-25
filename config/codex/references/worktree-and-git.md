@@ -68,9 +68,11 @@ when it differs. Verify the created path and branch, then work from that path.
 
 ## Commits, PRs, and merge follow-up
 
-Keep commits task-focused and serialize Git writes within a repository or
-worktree. For a staged-only commit, inspect all three before committing; do not
-alter other work:
+Group the requested changes into independently reviewable commits, keeping
+each change with its related tests and documentation. Serialize Git writes
+within a repository or worktree. For a staged-only commit, inspect the status
+and staged diff below, commit only the requested staged changes, and preserve
+all other staged and unstaged work.
 
 ```fish
 git status --short
@@ -81,10 +83,16 @@ git diff --cached
 Prefer local `git`, `gh`, and `gh api` for checkout-dependent work and GitHub
 writes, and apps for structured reads. Diagnose authentication only after the
 intended operation fails. Use `gh pr create` as the default PR creation path.
-Review PR changes as `git diff <base>...HEAD`; for uncommitted implementation,
-also inspect the working/staged diff and new files. After merge, fast-forward
-the primary checkout. Never remove dirty, unmerged, or unpushed branches or
-worktrees.
+Review PR changes as `git diff <base>...HEAD`. For uncommitted implementation,
+also inspect the working/staged diff and new files.
+
+When creating or updating a PR, match the title and description to the final
+diff. Open with the problem and the resulting behavior. Then give relevant
+verification results, related issues, and anything unverified. Use closing
+keywords only for issues the PR resolves. Use plain references for other issues.
+
+After merge, fast-forward the primary checkout. Never remove dirty, unmerged,
+or unpushed branches or worktrees.
 
 ## Dotfiles sources
 
