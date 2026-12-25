@@ -2,13 +2,14 @@
 
 ## Figure Selection and Display Requirements
 
-During [staged drafting](writing-and-tables.md#staged-drafting), show existing figures in the candidate PDF when useful for selection and label proposals clearly.
-Explain what each candidate adds and when text or a table would suffice.
-Wait for adoption before producing or revising a figure. Then follow the [figure workflow](#cooperation-with-figure-creation-and-packaging), including any required choice of schematic composition.
+During [staged drafting](writing-and-tables.md#staged-drafting), select, place, caption and interpret existing figures used as-is in one stage.
+Show the result in the candidate PDF for review. Explain what each selection adds and when text or a table would suffice.
+Before creating or modifying a figure, confirm the proposed addition or change with the author unless already approved.
+Continue with independent figures while a choice is pending. For approved work, follow the [figure workflow](#cooperation-with-figure-creation-and-packaging), including any required choice of schematic composition.
 
 Assign each figure, table, and section a research question and a comparison role that the other material does not already provide.
 Use figures for trends and method comparisons; consult [Conditions and Tables](writing-and-tables.md#conditions-and-tables) when deciding whether exact values or definitions need a table.
-Cite retained figures from the body in an order the reader can follow, explaining their contribution and supported conditional answer.
+Cite retained figures in reading order and explain their contribution to the answer. Wherever this guide refers to the body, use the explanatory bullets for sections still in outline form.
 Combine or omit redundant displays when the question remains answered, respecting the latest user edits and prior decisions to remove analyses.
 Omission from the body does not by itself justify moving a figure to an appendix.
 Give an appendix figure its own supporting role and check for redundant panels already shown in the body.
@@ -85,21 +86,16 @@ Keep short references together within lines using the [reference spacing in Pros
 Keep short question boxes together with their headings and let the bibliography follow the template's normal page flow.
 
 Always use `placement: auto` for figures and tables so they appear only at the top or bottom of a page.
-If a table precedes its definitions or a figure is too far from its introduction, move the `#figure` call in the source or revise the surrounding explanation.
-Never remove or override `placement: auto` to adjust reading order, page breaks, or whitespace.
-
-Judge existing deliberate section breaks in context; added forced page breaks are not a report-shortening strategy.
-To reduce whitespace, inspect figure height, unbreakable groups, table width, caption length, float behavior, and the order and amount of explanation together.
-Revise grouping, split an oversized figure or table, or simplify repeated explanations while preserving evidence and readable text at the receiving size.
-Removing a page break or setting placement to `auto` alone does not establish that the page is well composed.
-Keep the inherited page and text settings while resolving the content and layout that produce the gap.
+Whitespace or distance from the referring paragraph alone does not justify moving a `#figure` call, rewriting text, splitting or merging paragraphs, or forcing a page break.
+Preserve deliberate section breaks and inherited page and text settings.
+If content is missing, overlaps, is illegible or refers to the wrong item, identify the cause and correct it within scope. Preserve the evidence and recheck the affected pages.
 
 ## Report Validation
 
 For each [drafting stage](writing-and-tables.md#staged-drafting), render the current manuscript and inspect the affected pages before presenting the candidate PDF.
 Check the content expected at that stage. For example, verify the hierarchy and visibility of the outline without filling in future prose.
 Keep the checked preview available to the author separately from the last successful final PDF.
-If a required check fails, report the gap and keep the stage open. At the prose stage, verify the entire report before delivering the final PDF.
+If a required check fails, report the gap and keep the stage open. Verify the entire report before delivering a final PDF, whoever wrote the prose.
 
 Capture the relevant source/input identities and existing successful outputs before editing; use the existing specification or index instead of imposing a new schema.
 Compile candidate PDFs to a temporary location so compilation or inspection failure leaves successful PDFs and their records intact.

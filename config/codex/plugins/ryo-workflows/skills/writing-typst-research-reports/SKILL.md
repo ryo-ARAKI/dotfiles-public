@@ -23,13 +23,14 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 - For new writing, draft within the scope supported by the evidence and distinguish findings from interpretations and proposals.
   When starting or resuming a new report or a new section or chapter that needs its own outline, follow [Staged Drafting](references/writing-and-tables.md#staged-drafting) for that material.
   Start from the author's latest edits and confirmed decisions. By default, finish one applicable stage, present the editable Typst draft and checked candidate PDF, and wait for explicit approval before advancing.
-  Keep the outline and explanatory bullets visible until prose is authorized.
+  Stop after the last applicable stage covering the outline, equations and figures, with the argument visible in bullets.
+  The author writes the body. Draft prose only for the material the author explicitly asks you to write.
 - A request for a specific task or an explicit combination of stages takes precedence over the default sequence. Stop at the requested boundary.
   Keep consultations in chat and handle ordinary revisions and proofreading directly.
   Approval to proceed does not authorize changes to existing scientific claims.
 - In revision and review, check scientific accuracy, the reasoning from premises to interpretation, missing or redundant explanations, and style.
   Check definitions, signs, exceptions and the strength of claims. For example, can a denominator vanish? Does a result for one term hold for the total?
-- In revision, align style and make other determinate edits within scope while preserving meaning.
+- In revision, carry out the requested changes and make minor corrections within scope. Preserve meaning and respect the [author's editing decisions](references/writing-and-tables.md#current-user-edits-and-material-selection).
   Even when the evidence is clear, obtain the author's agreement before strengthening or weakening a claim or changing its scope or scientific interpretation.
   Show the original, the relevant evidence, counterexample or gap, the recommended revision and how its meaning differs.
   Ask one consequential question at a time and continue independent edits while the claim is pending.
