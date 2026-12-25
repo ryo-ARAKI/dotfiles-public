@@ -3,6 +3,8 @@
 ## Staged Drafting
 
 Work in the editable Typst manuscript from the first stage. Limit edits to the requested material.
+Organize bullets by the reasoning they convey. Nest evidence and intermediate steps under the claims they support.
+Keep the bullets visible until the author requests prose. Include short definitions, equation introductions and captions as needed.
 
 1. **Outline.** Use section and subsection headings with nested bullets to show the question, argument, evidence and gaps in reading order.
    Distinguish prior findings, new results and hypotheses. Leave detailed derivations, figure production and body prose for later.
@@ -10,16 +12,16 @@ Work in the editable Typst manuscript from the first stage. Limit edits to the r
    Show consequential steps and check signs, coefficients, limits and [source conventions](#theoretical-derivations-and-source-conventions).
    For a nontrivial derivation or a requested independent check, use [Verify Mathematical Derivations](../../verify-mathematical-derivations/SKILL.md) for the affected equations. Include findings and unresolved conditions in the stage review.
    In bullets, explain the role and physical or statistical meaning of the key equations.
-3. **Figure selection.** Recommend which [candidate figures](report-composition.md#figure-selection-and-display-requirements) to use or omit and why. Identify the comparison and display requirements for each proposed figure.
-4. **Figures and discussion.** Integrate the adopted figures and captions. In separate bullets, distinguish what the panels show from interpretations, hypotheses and limits. Cite other evidence for claims the panels cannot establish.
+3. **Figures and discussion.** [Select and integrate figures](report-composition.md#figure-selection-and-display-requirements) with their captions. Explain the choices and cite the figures in the bullets.
+   Distinguish observations from interpretations, hypotheses and limits. Cite other evidence for claims the panels cannot establish.
    If a central interpretation depends on distinguishing competing explanations, use [Review Scientific Claims](../../review-scientific-claims/SKILL.md) for that inference.
-5. **Prose and final checks.** Regroup the agreed bullets by their role in the argument when writing the [body](#prose-and-notation) and conclusions.
+4. **Author's prose.** The author writes the body unless they explicitly ask you to turn agreed bullets into [prose](#prose-and-notation). In that case, draft only the requested material, grouping ideas by their role in the argument.
    Preserve the scope and strength of the claims.
    Reuse the discussion's findings. If a conclusion extends beyond the evidence already assessed, [review the additional inference](../../review-scientific-claims/SKILL.md) and bring any proposed change of meaning to the author for approval.
-   Reconcile the questions, answers, evidence, notation and references throughout the report. Complete [whole-document validation](report-composition.md#report-validation) and fix issues within scope.
+   Check consistency with the report's questions, answers, evidence, notation and references. Fix issues within scope and complete [whole-document validation](report-composition.md#report-validation) before delivering a final PDF.
 
-Before stage 5, keep explanations in visible bullets. Short sentences needed to define quantities, introduce display equations or caption figures are appropriate.
-Skip inapplicable stages. A report without equations can move from the approved outline to figure selection. For a figure-free derivation, prose is the next step after the author approves stage 2.
+Skip inapplicable stages. Without equations, an approved outline can lead directly to figures.
+Unless the author requests prose, a figure-free derivation ends with the equations and interpretation. If neither equations nor figures are needed, the outline suffices.
 
 ### Decisions and Resumption
 
@@ -27,10 +29,12 @@ At each stage, check the evidence, [inspect the candidate PDF](report-compositio
 Present the source and candidate PDF with the changes, checks, open decisions and proposed next step.
 Advance only as far as the author explicitly approves. A request to revise the current stage leaves the next stage pending.
 
-For example, after an outline, “この構成で進めて” authorizes the next applicable stage. “構成から数式と解釈までまとめて” authorizes stages 1 and 2 together.
-“第2節の順序を変えて” calls for a revised outline and another preview. “承認済みの箇条書きを本文にして” goes directly to prose and final checks.
+After an outline, “この構成で進めて” authorizes the next applicable equation or figure stage. “構成から数式と解釈までまとめて” authorizes stages 1 and 2 together.
+“第2節の順序を変えて” calls for a revised outline and another preview.
+Approval or “次へ” alone leaves the body to the author. “第2節を本文にして” authorizes prose for section 2 only.
 
 On resumption, compare the [latest manuscript](#current-user-edits-and-material-selection) with the author's instructions, prior decisions and available records.
+Match prior stages by their deliverables and approvals. For example, an older plan may call figure integration stage 4. Keep that scope even though the numbering has changed.
 A draft's existence alone does not establish approval. Reuse settled work and unchanged verification evidence.
 After a manual edit or a return to an earlier stage, revisit only the affected decisions, dependent material and checks.
 For example, if the author drops a figure, recheck claims that relied on it without restoring the figure or restarting the outline.
@@ -110,8 +114,9 @@ Distinguish a low-error region or minimum among measured discrete settings from 
 ### Current User Edits and Material Selection
 
 Use the latest user-edited text and request as the baseline for argument and tone.
-Identify what each section, table, or figure contributes to a question and retain evidence needed for the comparison, rather than restoring material from an old plan.
-Honor decisions to remove details, qualifications, analyses, or appendices; an older plan alone is no reason to restore them.
+Identify what each section, table, or figure contributes to a question and retain evidence needed for the comparison.
+Keep revised definitions and respect deliberate cuts, including commented-out material. An older plan alone is no reason to restore them.
+If a necessary reversal falls outside the author's instructions or prior approval, explain why and show the proposed change for agreement. Continue independent work within scope.
 Distinguish omission from the manuscript, removal from Git tracking, and deletion of files; each has a different effect and authority requirement.
 A request to untrack data leaves the actual files in place; physical deletion needs authorization for those targets.
 
