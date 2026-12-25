@@ -185,11 +185,11 @@ or deploying the dotfiles source.
 Optimize the handoff for making a branch merge-ready.
 Include:
 
-- PR purpose and closing issue references
+- PR purpose and which related issues it resolves
 - commit/staging intent and intended commit split
 - plan/spec/tmp files to keep or delete
 - redundant tests to consider pruning and representative tests to keep
-- PR body requirements: Summary, Validation, Closes
+- explicit PR requirements and the applicable [PR guidance](references/worktree-and-git.md#commits-prs-and-merge-follow-up)
 - verification gates before ready/merge
 
 Make `done_when` describe the merge-ready condition, not just "PR exists".
