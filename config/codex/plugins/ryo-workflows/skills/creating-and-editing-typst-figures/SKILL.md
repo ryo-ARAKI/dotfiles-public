@@ -28,9 +28,9 @@ A missing definition blocks the dependent claim or transformation; continue inde
 
 | Operation | Reference |
 | --- | --- |
-| Read-only scientific figure review | [Data and Verification](references/data-and-verification.md) and checks for the requested display features; return findings only |
-| New figure, revision baseline, supplied data, or output update | [Data and Verification](references/data-and-verification.md) |
-| Axes, units, appearance, legends, overlays, or caption ingredients | Relevant sections of [Presentation and Layout](references/presentation-and-layout.md) |
+| Read-only scientific figure review | [Data and Verification](references/data-and-verification.md) and [Feature-Specific Verification](references/presentation-and-layout.md#feature-specific-verification) for the requested display features; return findings only |
+| New figure, full redesign, revision baseline, supplied data, or output update | [Data and Verification](references/data-and-verification.md) |
+| New figure, full redesign, or changes to axes, units, appearance, legends, overlays, insets, or caption ingredients | Relevant sections of [Presentation and Layout](references/presentation-and-layout.md) |
 | Panel selection or export interface | [Panel Selection and Batch Export](references/presentation-and-layout.md#panel-selection-and-batch-export) and its feature-specific checks |
 | Requested portable bundle or dependency relocation | [Export Editable Typst Figures](../export-editable-typst-figures/SKILL.md) |
 
