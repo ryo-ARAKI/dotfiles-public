@@ -19,11 +19,12 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 - In writing, revision, and review, judge each explanation by its role in the argument, regardless of length.
   Leave obvious steps to the reader. Make clear what to notice, how it bears on the question, and which conditions and evidence support the interpretation.
   For Japanese reports, follow the author's [prose and notation](references/writing-and-tables.md#prose-and-notation) by default, subject to the audience, manuscript-specific instructions and the author's latest decisions.
+  Use consistent notation throughout the report. Give the correspondence to the original papers’ symbols in footnotes at first use.
   Connect how a quantity is constructed to what it means physically or statistically.
 - For new writing, draft within the scope supported by the evidence and distinguish findings from interpretations and proposals.
   When starting or resuming a new report or a new section or chapter that needs its own outline, follow [Staged Drafting](references/writing-and-tables.md#staged-drafting) for that material.
   Start from the author's latest edits and confirmed decisions. By default, finish one applicable stage, present the editable Typst draft and checked candidate PDF, and wait for explicit approval before advancing.
-  Stop after the last applicable stage covering the outline, equations and figures, with the argument visible in bullets.
+  Work through the outline, equations, figures and a separate review for redundancy, skipping inapplicable stages. Leave the argument in bullets for the author.
   The author writes the body. Draft prose only for the material the author explicitly asks you to write.
 - A request for a specific task or an explicit combination of stages takes precedence over the default sequence. Stop at the requested boundary.
   Keep consultations in chat and handle ordinary revisions and proofreading directly.
@@ -38,7 +39,7 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 - In review, leave sources and delivered outputs unchanged.
   Include purely stylistic differences as improvement suggestions even in an ordinary review. Separate them from scientific issues.
   Give the location, reason, evidence and suggested improvement for each finding. Omit categories with no findings.
-- Inherit the existing template and basic formatting.
+- Inherit the existing template and basic formatting. When the project provides `common/report.typ`, read it and reuse its helpers and libraries.
   Only for a new manuscript with no specified paper size, default to A4 portrait; margins, font sizes, figure counts, and page targets come from the document's requirements.
   Keep shared template settings at their source of truth; fitting content or stabilizing PDF bytes alone does not justify manuscript overrides of `set page/text/par/figure/document` or equivalent rules.
 - Always set `placement: auto` on the enclosing `#figure` for every figure and table.
