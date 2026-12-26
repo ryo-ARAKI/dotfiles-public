@@ -43,6 +43,7 @@ config/codex/plugins/ryo-workflows/skills/creating-arxiv-diff-pdfs/scripts/verif
 config/codex/plugins/ryo-workflows/skills/creating-and-editing-typst-figures/SKILL.md	~/plugins/ryo-workflows/skills/creating-and-editing-typst-figures/SKILL.md	0644	local
 config/codex/plugins/ryo-workflows/skills/creating-and-editing-typst-figures/references/data-and-verification.md	~/plugins/ryo-workflows/skills/creating-and-editing-typst-figures/references/data-and-verification.md	0644	local
 config/codex/plugins/ryo-workflows/skills/creating-and-editing-typst-figures/references/presentation-and-layout.md	~/plugins/ryo-workflows/skills/creating-and-editing-typst-figures/references/presentation-and-layout.md	0644	local
+config/codex/plugins/ryo-workflows/skills/developing-julia-scientific-packages/SKILL.md	~/plugins/ryo-workflows/skills/developing-julia-scientific-packages/SKILL.md	0644	local
 config/codex/plugins/ryo-workflows/skills/dotfiles-deploy/SKILL.md	~/plugins/ryo-workflows/skills/dotfiles-deploy/SKILL.md	0644	local
 config/codex/plugins/ryo-workflows/skills/proofreading-english-papers/SKILL.md	~/plugins/ryo-workflows/skills/proofreading-english-papers/SKILL.md	0644	local
 config/codex/plugins/ryo-workflows/skills/proofreading-english-papers/references/comparison.md	~/plugins/ryo-workflows/skills/proofreading-english-papers/references/comparison.md	0644	local

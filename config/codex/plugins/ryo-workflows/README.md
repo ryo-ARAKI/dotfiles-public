@@ -4,7 +4,7 @@ Reusable Codex workflows with no personal repository paths or host names.
 
 ## Purpose and completion
 
-Help Codex produce reproducible configuration, scientific documents, and travel-calendar files without rediscovering fragile domain details.
+Help Codex produce reproducible configuration, Julia scientific packages, scientific documents, and travel-calendar files without rediscovering fragile domain details.
 Keep only guidance or executable checks that change a decision, protect a contract, or prevent a demonstrated failure.
 Completion means the requested output is verified at the affected scope, previous successful outputs survive failed candidates, and remaining gaps are explicit.
 
@@ -22,6 +22,7 @@ A skill supplies domain knowledge; it does not grant additional permissions or t
 - `writing-typst-research-reports`: new reports, revisions, and read-only reviews connecting research questions, scientific evidence, prose, tables, and report composition while inheriting document formatting.
 - `explore-research-perspectives`: overlooked physical mechanisms in research notes, connections across fields and familiar papers, and a first comparison to distinguish their predictions.
 - `review-scientific-claims`: read-only assessment of what evidence supports, which assumptions matter and how competing explanations could be distinguished, from research ideas to papers across fields.
+- `developing-julia-scientific-packages`: staged Julia package development with approval of mathematical definitions, feature algorithms, tests and results.
 - `validate-numerical-results`: fitness of numerical solutions and estimates from simulation, experimental or observational data for a given use and precision.
 - `verify-mathematical-derivations`: standalone or manuscript-based derivation and independent checks in mathematical physics and applied mathematics, including comparisons with code.
 - `proofreading-english-papers`: proofreading and polishing existing English scientific manuscripts while preserving scientific meaning and evidential scope, with Japanese explanations or requested original/revised comparisons.
@@ -59,6 +60,11 @@ Existing figures used as-is require only report-side inclusion and interpretatio
 It separates the most consequential possibility from the first useful comparison and proposes that comparison without running it.
 [Scientific claim review](skills/review-scientific-claims/SKILL.md) can stand alone or address a specific inference during discussion or conclusion drafting.
 It returns the supported scope, consequential gaps and proposed checks to the author without editing the manuscript or running new analyses.
+[Julia package development](skills/developing-julia-scientific-packages/SKILL.md) starts with scope and an outline for approval.
+Example prompt for the plugin
+
+> `$ryo-workflows:developing-julia-scientific-packages で〈開発対象〉の開発をステップ1から始めて．`
+
 [Numerical result validation](skills/validate-numerical-results/SKILL.md) assesses which uses the available accuracy and uncertainty support.
 It checks saved evidence and arithmetic by default, re-estimates only on explicit request and leaves new simulation runs to project procedures.
 [Derivation checks](skills/verify-mathematical-derivations/SKILL.md) return the applicable conditions, analytical evidence, counterexamples, reproducible numerical checks and remaining gaps as relevant.
