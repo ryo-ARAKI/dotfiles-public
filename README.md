@@ -1,97 +1,25 @@
 # dotfiles-public
 
-Public base layer for my personal dotfiles.
-
-This repository holds the configuration files that I am comfortable publishing.
-It is designed to work together with two companion repositories:
-
-- `dotfiles-public`: shareable base configuration
-- `dotfiles-private`: personal overlay for non-public values and environment dependencies
-- `dotfiles-hosts`: host-specific overrides for machines such as `h200`, `Reshiram`, and `Zekrom`
-
-The installer in this repository reads manifest files and applies the selected files to their real locations under `$HOME`.
-
-## What Is Public Here
-
-This repository is meant for settings that are either reusable as-is or easy to understand and adapt:
-
-- shell startup files such as `.bashrc`, `.profile`, `.screenrc`, `.tmux.conf`, `.vimrc`
-- shared `fish` configuration
-- shared terminal and desktop config such as Terminator and Projecteur
-- Starship prompt settings, VS Code settings and UI helpers, and Markdown print styles
-- reusable Codex working agreements, document workflows, and their supporting scripts
-- reusable StreamController SVG icons
-- the installer itself, its manifest format, and tests
-
-Settings that contain private information or strong host-specific assumptions are kept out of this repository and belong in `dotfiles-private` or `dotfiles-hosts`.
+This repository reproduces shared shell, desktop, editor, and Codex settings across local and remote machines.
+Keep publishable defaults here, personal data and environment dependencies in `dotfiles-private`, and machine overrides in `dotfiles-hosts`.
 
 ## Repository Topology
 
-The intended layer order is:
-
-```text
-base < private < host
-```
-
-In other words:
-
-- `dotfiles-public` provides the base layer
-- `dotfiles-private` overrides the base layer when the same target path appears in both manifests
-- `dotfiles-hosts` is reserved for per-host overrides on top of the first two layers
-
-Current implementation status:
-
-- `dotfiles-public` is fully wired into `./install`
-- `dotfiles-private` is supported through `--private /path/to/dotfiles-private`
-- `dotfiles-hosts` is supported through `--hosts /path/to/dotfiles-hosts`
+| Layer (lowest priority first) | Manifest | Selection |
+| --- | --- | --- |
+| Public base | `manifest/base.tsv` | Always |
+| Private | `manifest/private.tsv` | `--private <checkout>` |
+| Host | `manifest/<host>.tsv` | `--hosts <checkout>` and optionally `--host-name <host>` |
 
 ## Directory Layout
 
-```text
-.
-├── install
-├── manifest/
-│   └── base.tsv
-├── home/
-│   ├── .bashrc
-│   ├── .bashrc_remote
-│   ├── .profile
-│   ├── .gitconfig
-│   ├── .latexmkrc
-│   ├── .vimrc
-│   ├── .screenrc
-│   └── .tmux.conf
-├── config/
-│   ├── fcitx5/
-│   ├── fish/
-│   ├── gh/
-│   ├── terminator/
-│   ├── Projecteur/
-│   └── xbindkeys/
-├── dotfiles_installer/
-│   ├── apply.py
-│   ├── context.py
-│   ├── manifest.py
-│   ├── planner.py
-│   └── reporting.py
-└── tests/
-```
-
-The rough split is:
-
-- `home/`: files that normally live directly under `$HOME`
-- `config/`: files that normally live under `$HOME/.config`
-- `manifest/`: source-to-target mapping rules
-- `dotfiles_installer/`: installer logic
-- `tests/`: `unittest` coverage for manifest parsing, planning, context detection, apply logic, and CLI behavior
-
-Notable tracked config beyond the original shell files includes:
-
-- `home/.latexmkrc` for LaTeX build defaults
-- `config/fish/fish_plugins` for `fisher` plugin declarations
-- `config/fcitx5/config` for local IME behavior
-- `config/gh/config.yml` for GitHub CLI defaults and aliases
-- `config/herdr/config.toml` for herdr theme, notification, and UI preferences
+- `home/`, `config/`, and `bin/` contain the managed files, including shell startup files, fish snippets, desktop services, icons, editor settings and reusable commands.
+- [The manifest](manifest/base.tsv) maps files to their destinations, permissions and contexts.
+  Most destinations are under `$HOME`. An overlay can specify an absolute system path, which changing `HOME` will **not** redirect.
+- [Codex configuration](config/codex/README.md) includes generated settings, separate profiles, working agreements and [local workflows](config/codex/plugins/ryo-workflows/README.md).
+- `install` drives the standard-library Python modules in `dotfiles_installer/`.
+  Use Python 3.11+ for TOML processing and the [test suite](#verification).
+- `tests/` covers the installer and individual shell, application and workflow contracts.
 
 ## Herdr terminal workflow
 
@@ -158,7 +86,7 @@ Column meanings:
 
 - `source`: path inside the repository
 - `target`: destination path on the target machine
-- `mode`: file mode to apply after installation
+- `mode`: octal file permissions to apply after installation
 - `when`: one of `always`, `local`, or `remote`
 
 ## How `install` Works
@@ -167,23 +95,18 @@ Column meanings:
 Codex base configuration and working agreements are composed from named fragments.
 See the [Codex configuration design](config/codex/README.md) for responsibilities, data flow, and preservation contracts.
 
-The current behavior is:
+1. Detect the execution context, load the requested manifests and validate their rows.
+   Missing source/target fields, invalid modes or conditions, and duplicate target/condition pairs within one manifest stop the run.
+2. Select matching rows by target. Higher layers win (`base < private < host`).
+   Within a layer, an exact context wins over `always` regardless of row order.
+   Apply `--only` after selection so a matching lower-layer source cannot bypass an override.
+3. Read the selected files, compose fragments and snapshot target contents and permissions before the first write.
+   Unreadable inputs and duplicate selected destinations stop the run here.
+4. Preview and confirm changes in order: ordinary files (including composed settings), Codex base config, profiles, then `AGENTS.md`.
+   Recheck each changed target before writing. A content or permission change since planning stops application.
+   Existing files are backed up before installing the previewed bytes. A mode-only change leaves the content intact.
+5. For local workflow updates, [refresh the enabled plugin cache](#reusable-workflows-and-scripts), then report the run summary.
 
-1. Detect execution context as `local` or `remote`
-2. Load `manifest/base.tsv`
-3. Optionally load `dotfiles-private/manifest/private.tsv` when `--private` is given
-4. Optionally load `dotfiles-hosts/manifest/<host>.tsv` when `--hosts` is given
-5. Resolve conflicts by layer precedence
-6. Build the final plan
-7. For each selected file:
-   show a short preview or diff
-   ask for confirmation unless `--yes` is used
-   back up the current file if it exists
-   install the new file and set the requested mode
-8. Apply the preplanned Codex configuration, profiles, and `AGENTS.md` through one confirmation, backup, and atomic-write path
-9. Print a summary at the end
-
-All selected Codex files are planned before the first write.
 Generated-file previews show paths and changed/retained key names without printing values.
 Confirmation accepts `y`, `n`, `q`, or `a` (all remaining changes); `--yes` skips prompts.
 `--only` uses substring matching on source/target paths and generated fragments, including `config.private.local.toml`.
@@ -285,11 +208,13 @@ Existing files are copied to:
 ~/.dotfiles-backup/<timestamp>/
 ```
 
-before they are overwritten.
+before they are overwritten. New, unchanged and skipped targets need no backup.
+A backup collision stops the write. A failure or quit can leave earlier writes in place.
+Inspect the summary or failure report and backups before retrying.
 
 ### Preview and Summary Behavior
 
-Interactive runs show a short unified diff before asking for confirmation.
+Ordinary text files show a unified diff. Binary files show a path notice. Composed settings and generated Codex files omit values.
 
 Run summaries track:
 
@@ -632,15 +557,15 @@ Useful spot checks:
 
 ## Safety Notes
 
-- Interactive runs show diffs before confirmation, but they assume text files encoded as UTF-8.
+- Check all selected paths, especially absolute paths in companion manifests. For isolated apply tests use the public base or fixtures with destinations inside the test directory.
 - `--yes` skips prompts. Use it only after a dry-run you trust.
 - `docs/` is intentionally not part of the normal committed content in this repository during design/plan work.
 - `--hosts` is strict: if the resolved host manifest is missing, the command exits with an error.
 
 ## Current Limitations
 
-- diff rendering is text-oriented and not designed for binary files
-- the test suite does not yet exhaustively cover every interactive branch or mode-only diff case
+- The installer keeps selected file contents in memory for the run. It is intended for small configuration files.
+- Ordinary files are updated in place. Generated Codex files use atomic replacement. There is no multi-file transaction.
 
 ## Related Repositories
 

@@ -215,10 +215,11 @@ class CodexRuntimeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "changed after planning"):
                 apply_codex_file(plan, backup_root=root / "backup", dry_run=False)
             fresh = plan_codex_runtime('model = "new"\n', target_path=target, source_label="x", target_label="target")
-            with patch("dotfiles_installer.codex_runtime.shutil.copy2", side_effect=OSError("synthetic failure")):
+            with patch("dotfiles_installer.apply.shutil.copy2", side_effect=OSError("synthetic failure")):
                 with self.assertRaises(OSError):
                     apply_codex_file(fresh, backup_root=root / "backup", dry_run=False)
             self.assertEqual(target.read_text(encoding="utf-8"), 'model = "changed"\n')
+            self.assertFalse(list((root / "backup").rglob("config.toml")))
 
     def test_atomic_replace_failure_keeps_old_target(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

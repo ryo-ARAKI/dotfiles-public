@@ -2,11 +2,30 @@ from __future__ import annotations
 
 from difflib import unified_diff
 
+from dotfiles_installer.apply import EntryPlan
 from dotfiles_installer.manifest import ManifestEntry
 
 
-def summarize_plan_line(entry: ManifestEntry, prefix: str = "") -> str:
-    return f"{prefix}{entry.layer}: {entry.source} -> {entry.target}"
+def render_entry_preview(plan: EntryPlan, *, dry_run: bool) -> str:
+    entry = plan.entry
+    source = f"{entry.source} + {plan.fragment}" if plan.fragment else entry.source
+    label = f"{entry.layer}: {source} -> {entry.target}"
+    if dry_run or plan.fragment:
+        status = "would apply" if plan.needs_change else "nochange"
+        return f"{status}: {label}"
+    if not plan.needs_change:
+        return f"{label}\nNo changes needed"
+
+    try:
+        desired = plan.content.decode("utf-8")
+        current = plan.snapshot.decode("utf-8") if plan.snapshot is not None else None
+    except UnicodeDecodeError:
+        diff = f"Binary file: {entry.target} <- {entry.source}"
+    else:
+        diff = render_text_diff(entry.target, entry.source, current, desired)
+    if plan.content == plan.snapshot:
+        diff += f"\nMode change: {plan.snapshot_mode:04o} -> {int(entry.mode, 8):04o}"
+    return f"{label}\n{diff}"
 
 
 def summarize_overridden_line(entry: ManifestEntry) -> str:
@@ -36,9 +55,7 @@ def render_text_diff(target_label: str, source_label: str, current_text: str | N
             lineterm="",
         )
     )
-    if not diff:
-        return "\n".join([*header, "No content changes"]) if header else "No content changes"
-    return "\n".join([*header, *diff]) if header else "\n".join(diff)
+    return "\n".join(header + (diff or ["No content changes"]))
 
 
 def summarize_run(applied: int, skipped: int, nochange: int, overridden: int, dry_run: bool) -> str:

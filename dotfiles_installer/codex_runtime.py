@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
 import tempfile
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
+
+from dotfiles_installer.apply import backup_target, snapshot
 
 try:
     import tomllib
@@ -194,11 +195,10 @@ def plan_codex_file(
 ) -> CodexFilePlan:
     """Snapshot a generated file without interpreting its contents."""
     try:
-        snapshot = target_path.read_bytes() if target_path.exists() else None
-        mode = target_path.stat().st_mode & 0o777 if target_path.exists() else None
+        current, mode = snapshot(target_path)
     except OSError:
         raise ValueError(f"Cannot safely read Codex target: {target_label}") from None
-    return CodexFilePlan(content, source_label, target_path, target_label, snapshot, mode)
+    return CodexFilePlan(content, source_label, target_path, target_label, current, mode)
 
 
 def plan_codex_runtime(
@@ -243,31 +243,26 @@ def plan_codex_runtime(
 
 def apply_codex_file(plan: CodexFilePlan, *, backup_root: Path, dry_run: bool) -> str:
     try:
-        current = plan.target_path.read_bytes() if plan.target_path.exists() else None
-        current_mode = plan.target_path.stat().st_mode & 0o777 if plan.target_path.exists() else None
+        current, current_mode = snapshot(plan.target_path)
     except OSError:
         raise ValueError(f"Cannot safely recheck Codex target: {plan.target_label}") from None
     if current != plan.snapshot or current_mode != plan.snapshot_mode:
         raise ValueError(f"Codex target changed after planning; replan before applying: {plan.target_label}")
-    if current == plan.content.encode("utf-8"):
+    content = plan.content.encode("utf-8")
+    if current == content:
         return "nochange"
     if dry_run:
         return "would_apply"
 
     plan.target_path.parent.mkdir(parents=True, exist_ok=True)
-    if current is not None:
-        backup_path = backup_root / plan.target_path.relative_to(plan.target_path.anchor)
-        backup_path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(plan.target_path, backup_path)
+    backup_target(plan.target_path, backup_root, exists=current is not None)
 
-    mode = plan.snapshot_mode if plan.snapshot_mode is not None else 0o644
-    if plan.snapshot_mode is not None:
-        mode &= 0o777  # Existing permissions are preserved, never widened.
+    mode = current_mode & 0o777 if current_mode is not None else 0o644
     fd, temporary_name = tempfile.mkstemp(prefix=f".{plan.target_path.name}.", dir=plan.target_path.parent)
     temporary = Path(temporary_name)
     try:
         with os.fdopen(fd, "wb") as stream:
-            stream.write(plan.content.encode("utf-8"))
+            stream.write(content)
             stream.flush()
             os.fsync(stream.fileno())
         temporary.chmod(mode)
