@@ -11,17 +11,24 @@ Keep the bullets visible until the author requests prose. Include short definiti
 2. **Equations and interpretation.** Add display equations with consistent notation, definitions, units, normalization and conditions of validity.
    Show consequential steps and check signs, coefficients, limits and [source conventions](#theoretical-derivations-and-source-conventions).
    For a nontrivial derivation or a requested independent check, use [Verify Mathematical Derivations](../../verify-mathematical-derivations/SKILL.md) for the affected equations. Include findings and unresolved conditions in the stage review.
-   In bullets, explain the role and physical or statistical meaning of the key equations.
+   In bullets, define the variables and explain the role and physical or statistical meaning of the key equations.
 3. **Figures and discussion.** [Select and integrate figures](report-composition.md#figure-selection-and-display-requirements) with their captions. Explain the choices and cite the figures in the bullets.
    Distinguish observations from interpretations, hypotheses and limits. Cite other evidence for claims the panels cannot establish.
    If a central interpretation depends on distinguishing competing explanations, use [Review Scientific Claims](../../review-scientific-claims/SKILL.md) for that inference.
-4. **Author's prose.** The author writes the body unless they explicitly ask you to turn agreed bullets into [prose](#prose-and-notation). In that case, draft only the requested material, grouping ideas by their role in the argument.
-   Preserve the scope and strength of the claims.
-   Reuse the discussion's findings. If a conclusion extends beyond the evidence already assessed, [review the additional inference](../../review-scientific-claims/SKILL.md) and bring any proposed change of meaning to the author for approval.
-   Check consistency with the report's questions, answers, evidence, notation and references. Fix issues within scope and complete [whole-document validation](report-composition.md#report-validation) before delivering a final PDF.
+4. **Review for redundancy.** Once the applicable equation and figure stages are approved, review the bullets alongside the displayed equations, figures and captions.
+   Remove repeated descriptions of trends readers can see directly, including bullets that merely restate an equation or trace a curve.
+   Keep the observation needed to answer the question, its interpretation, supporting references and any conditions or exceptions that affect the answer.
+   Preserve the meaning and strength of each claim. Present the revised bullets and candidate PDF for approval even if no cuts were needed.
 
 Skip inapplicable stages. Without equations, an approved outline can lead directly to figures.
-Unless the author requests prose, a figure-free derivation ends with the equations and interpretation. If neither equations nor figures are needed, the outline suffices.
+With equations alone or figures alone, follow that stage with the redundancy review. With neither, stop after the outline.
+
+### Author's Prose After Approval
+
+The author writes the body unless they explicitly ask you to turn agreed bullets into [prose](#prose-and-notation). In that case, draft only the requested material, grouping ideas by their role in the argument.
+Preserve the scope and strength of the claims.
+Reuse the discussion's findings. If a conclusion extends beyond the evidence already assessed, [review the additional inference](../../review-scientific-claims/SKILL.md) and bring any proposed change of meaning to the author for approval.
+Check consistency with the report's questions, answers, evidence, notation and references. Fix issues within scope and complete [whole-document validation](report-composition.md#report-validation) before delivering a final PDF.
 
 ### Decisions and Resumption
 
@@ -31,7 +38,7 @@ Advance only as far as the author explicitly approves. A request to revise the c
 
 After an outline, “この構成で進めて” authorizes the next applicable equation or figure stage. “構成から数式と解釈までまとめて” authorizes stages 1 and 2 together.
 “第2節の順序を変えて” calls for a revised outline and another preview.
-Approval or “次へ” alone leaves the body to the author. “第2節を本文にして” authorizes prose for section 2 only.
+After figures, “次へ” authorizes the redundancy review. Approval of that review leaves the body to the author. “第2節を本文にして” authorizes prose for section 2 only.
 
 On resumption, compare the [latest manuscript](#current-user-edits-and-material-selection) with the author's instructions, prior decisions and available records.
 Match prior stages by their deliverables and approvals. For example, an older plan may call figure integration stage 4. Keep that scope even though the numbering has changed.
@@ -127,6 +134,7 @@ Carry the supported conditions and limits into the interpretation. Keep the calc
 
 For a borrowed claim, start with the exact version of the primary source and the relevant equation, table, or figure panel, alongside the manuscript's definitions.
 Record the version in a Typst comment or existing provenance note when the printed citation and locator suffice or the author requests that placement.
+Keep differences that affect the interpretation explicit in the argument.
 Compare the definitions and write out the correspondence for indices, signs, numerator and denominator order, units, and normalization wherever they differ.
 Track which physical quantity or sample each index denotes, including both members of an indexed pair, and check the mapping by substituting it into a defining expression.
 Check the phase range and modulo convention when converting angles.
