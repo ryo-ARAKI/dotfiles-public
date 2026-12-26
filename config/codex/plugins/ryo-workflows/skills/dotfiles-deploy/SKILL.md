@@ -14,6 +14,7 @@ Use this when generating configuration, selecting overlays, or applying the user
 - Use the selected source checkouts or worktrees, not an assumed primary checkout. Include applicable overlays in order: base, private, host; check local-only fragments when they affect generation.
 - Read the relevant README section when generation or deployment behavior is unclear. Inspect generated output for the requested targets; generation alone does not authorize writing deployed files.
 - Edit managed sources rather than generated live files. Compare the candidate with the deployed target before apply; preserve unrelated app-managed settings instead of replacing them with a partial generated configuration.
+- For the local workflow plugin, use the read-only comparison in the selected public checkout's `config/codex/plugins/ryo-workflows/README.md` (Source and deployment). Check source coverage, selected layers, deployed files and cache separately.
 
 ## Apply
 

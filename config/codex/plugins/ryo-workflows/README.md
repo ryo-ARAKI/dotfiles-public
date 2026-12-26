@@ -101,6 +101,23 @@ An optional private layer can add repository-specific skills and replace this pl
 metadata without changing the plugin directory or duplicating the shared skill sources.
 Existing private marketplace registration and enablement continue to select that combined plugin.
 Use matching public/private source revisions.
+
+From the selected public checkout, compare the entire local plugin before and after an authorized update.
+Use the same layers and target home both times.
+
+```fish
+python3 -B -m dotfiles_installer.check_workflows --private /path/to/private-checkout --home "$HOME"
+```
+
+Omit `--private` for a public-only target.
+The check uses Python 3.11+ and reads the local manifests, `plugins/ryo-workflows`, marketplace registration, Codex config and registered cache under the selected home.
+It reports each layer's coverage, the selected README and metadata owners, and relative paths missing, extra or different at each comparison.
+Exit zero requires matching files and one identifiable cache for the enabled plugin.
+Inspect skipped paths, registration and cache candidates before drawing conclusions.
+A partial update may leave unrelated differences.
+The check never installs, refreshes or removes files.
+Preserve local edits and investigate extra files separately.
+
 When local deployment selects this plugin, the installer refreshes its Codex cache if the local marketplace registration points to this directory and the plugin is already enabled.
 It uses `codex plugin add`, verifies the cached payload against the deployed files, and reports failures without undoing deployment.
 This also refreshes a stale cache when deployed files already match the sources.
