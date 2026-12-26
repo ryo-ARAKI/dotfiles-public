@@ -62,6 +62,21 @@ class VerifierUnitTests(unittest.TestCase):
         self.assertEqual(len(errors), 1)
         self.assertEqual(len(warnings), 1)
 
+    def test_classify_log_reconstructs_wrapped_unresolved_warnings(self):
+        cases = {
+            "reference": "LaTeX Warning: Reference `eq:sufficiently-long-reference-to-wrap-across-the-phy\n"
+                         "sical-log-boundary-12345' on page 1 undefined on input line 3.\n",
+            "natbib": "Package natbib Warning: Citation `sample-entry-for-the-test' on page 2 undefi\n"
+                      "ned on input line 47.\n",
+            "dotted-key": "LaTeX Warning: Citation `author.2026.some.long.title.that.wraps.at.a.\n"
+                          "period' on page 3 undefined on input line 28.\n",
+        }
+        for name, text in cases.items():
+            with self.subTest(case=name):
+                errors, warnings = self.verifier.classify_log(text)
+                self.assertEqual(errors, [text.replace("\n", "")])
+                self.assertEqual(warnings, [])
+
     def test_only_unresolved_diagnostics_fail_among_similar_text(self):
         errors, warnings = self.verifier.classify_log(
             "Body text: Reference to undefined on input line 6.\n"
@@ -183,14 +198,6 @@ class VerifierCliTests(unittest.TestCase):
             "page-mismatch": "Output written on candidate.pdf (77 pages).\n",
             "citation": "LaTeX Warning: Citation `one' on page 1 undefined on input line 3.\n\n"
                         "Output written on candidate.pdf (7 pages).\n",
-            "reference": "LaTeX Warning: Reference `eq:sufficiently-long-reference-to-wrap-across-the-phy\n"
-                         "sical-log-boundary-12345' on page 1 undefined on input line 3.\n\n"
-                         "Output written on candidate.pdf (7 pages).\n",
-            "natbib": "Package natbib Warning: Citation `sample-entry-for-the-test' on page 2 undefi\n"
-                      "ned on input line 47.\n\nOutput written on candidate.pdf (7 pages).\n",
-            "dotted-key": "LaTeX Warning: Citation `author.2026.some.long.title.that.wraps.at.a.\n"
-                          "period' on page 3 undefined on input line 28.\n\n"
-                          "Output written on candidate.pdf (7 pages).\n",
         }
         for name, content in cases.items():
             with self.subTest(case=name), tempfile.TemporaryDirectory() as temporary:
@@ -211,7 +218,11 @@ class VerifierCliTests(unittest.TestCase):
 
                 self.assertNotEqual(result, 0)
                 report = json.loads((output / "verification.json").read_text())
-                self.assertTrue(report["errors"])
+                if name == "citation":
+                    self.assertEqual(report["checks"]["log"]["fatal_count"], 1)
+                    self.assertEqual(report["errors"], [content.splitlines()[0]])
+                else:
+                    self.assertTrue(report["errors"])
                 self.assertEqual(report["rendered_images"], [])
 
     def test_cli_accepts_wrapped_and_single_page_completion_summaries(self):
