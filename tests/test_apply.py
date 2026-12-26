@@ -6,7 +6,7 @@ from importlib import util
 from pathlib import Path
 from unittest.mock import patch
 
-from dotfiles_installer.apply import apply_entry
+from dotfiles_installer.apply import apply_entry, plan_entry
 from dotfiles_installer.manifest import ManifestEntry
 
 
@@ -20,6 +20,36 @@ def load_install_module() -> object:
 
 
 class ApplyEntryTests(unittest.TestCase):
+    def test_private_write_does_not_depend_on_source_after_planning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source"
+            target = root / "target"
+            source.write_bytes(b"private content")
+            entry = ManifestEntry("private", "source", str(target), "0600", "local")
+            plan = plan_entry(entry, root)
+            moved = source.rename(root / "moved")
+            plan.apply(root / "backup")
+            self.assertEqual(target.read_bytes(), moved.read_bytes())
+            self.assertEqual(target.stat().st_mtime_ns, moved.stat().st_mtime_ns)
+            self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+
+    def test_mode_is_restricted_even_if_final_permissions_cannot_be_set(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for existing in (False, True):
+                target = root / ("existing" if existing else "new")
+                if existing:
+                    target.write_bytes(b"public")
+                    target.chmod(0o644)
+                entry = ManifestEntry("private", "source", str(target), "0600", "local")
+                plan = plan_entry(entry, root, content=b"private content")
+                with patch.object(Path, "chmod", side_effect=OSError("fixture")):
+                    with self.assertRaises(OSError):
+                        plan.apply(root / "backup")
+                self.assertEqual(target.read_bytes(), b"private content")
+                self.assertEqual(target.stat().st_mode & 0o077, 0)
+
     def test_apply_entry_creates_backup_and_writes_target(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
