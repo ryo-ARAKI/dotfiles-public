@@ -9,98 +9,57 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FishConfigTests(unittest.TestCase):
-    def test_interactive_init_guards_starship_initialization(self) -> None:
-        config = (ROOT / "config" / "fish" / "conf.d" / "90-interactive-init.fish").read_text(encoding="utf-8")
+    def test_starship_is_sourced_only_if_installed_and_interactive(self):
+        config = ROOT / "config/fish/conf.d/90-interactive-init.fish"
+        for installed in (False, True):
+            with tempfile.TemporaryDirectory() as home:
+                if installed:
+                    binary = Path(home) / "starship"
+                    binary.write_text('#!/bin/sh\necho "echo starship $*"\n')
+                    binary.chmod(0o755)
+                for interactive in (False, True):
+                    with self.subTest(installed=installed, interactive=interactive):
+                        result = subprocess.run(
+                            ["fish", "--no-config", "-ic" if interactive else "-c",
+                             'set -gx PATH "$HOME"; source "$argv[1]"', "--", str(config)],
+                            env={"HOME": home, "TERM": "xterm"}, capture_output=True, text=True,
+                        )
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertNotIn("starship", result.stderr)
+                        self.assertEqual(result.stdout, "starship init fish\n" if installed and interactive else "")
 
-        self.assertIn("if command -v starship >/dev/null", config)
-        self.assertLess(config.index("if command -v starship >/dev/null"), config.index("starship init fish | source"))
-
-    def test_codex_function_does_not_select_a_legacy_profile_for_ollama_120b(self) -> None:
-        argv = self.run_codex_function("exec --oss --local-provider ollama -m gpt-oss:120b -C .")
-
-        self.assertEqual(
-            argv,
-            ["exec", "--oss", "--local-provider", "ollama", "-m", "gpt-oss:120b", "-C", "."],
-        )
-
-    def test_codex_function_does_not_duplicate_existing_model_catalog_config(self) -> None:
-        argv = self.run_codex_function(
-            'exec --oss --local-provider=ollama --model=gpt-oss:120b -c model_catalog_json=/tmp/catalog.json prompt'
-        )
-
-        self.assertEqual(argv.count("-c"), 1)
-        self.assertIn('model_catalog_json=/tmp/catalog.json', argv)
-
-    def test_codex_function_does_not_duplicate_equals_model_catalog_config(self) -> None:
-        argv = self.run_codex_function(
-            "exec --oss --local-provider=ollama --model=gpt-oss:120b --config=model_catalog_json=/tmp/catalog.json prompt"
-        )
-
-        self.assertNotIn("-c", argv)
-        self.assertIn("--config=model_catalog_json=/tmp/catalog.json", argv)
-
-    def test_codex_function_leaves_normal_invocations_unchanged(self) -> None:
-        argv = self.run_codex_function("--version")
-
-        self.assertEqual(argv, ["--version"])
-
-    def test_codex_function_preserves_openai_model_and_profile_arguments(self) -> None:
-        argv = self.run_codex_function("exec --profile deep -m gpt-5.4 prompt")
-
-        self.assertEqual(argv, ["exec", "--profile", "deep", "-m", "gpt-5.4", "prompt"])
-
-    def test_codex_function_preserves_explicit_ollama_profiles(self) -> None:
-        for profile in ("ollama-coding", "ollama-fast", "ollama-research"):
-            with self.subTest(profile=profile):
-                argv = self.run_codex_function(f"--profile {profile} -C .")
-                self.assertEqual(argv, ["--profile", profile, "-C", "."])
-
-    def test_codex_function_preserves_explicit_profile_with_gpt_oss_override(self) -> None:
-        argv = self.run_codex_function("--profile ollama-coding -m gpt-oss:120b -C .")
-        self.assertEqual(argv, ["--profile", "ollama-coding", "-m", "gpt-oss:120b", "-C", "."])
-
-    def test_noninteractive_codex_preserves_explicit_ollama_profile(self) -> None:
-        argv = self.run_codex_function(
-            "exec --profile ollama-coding -m custom-local-model prompt", interactive=False,
-        )
-        self.assertEqual(argv, ["exec", "--profile", "ollama-coding", "-m", "custom-local-model", "prompt"])
-
-    def run_codex_function(self, codex_args: str, *, interactive: bool = True) -> list[str]:
-        with tempfile.TemporaryDirectory() as tmp:
-            temp_root = Path(tmp)
-            home = temp_root / "home"
-            bin_dir = temp_root / "bin"
-            functions_dir = home / ".config" / "fish" / "functions"
-            output_path = temp_root / "argv.txt"
-            codex_function = functions_dir / "codex.fish"
-
-            functions_dir.mkdir(parents=True)
-            bin_dir.mkdir()
-            (home / ".codex").mkdir()
-            (home / ".codex" / "ollama-launch.config.toml").write_text("model = \"gpt-oss:120b\"\n", encoding="utf-8")
-            codex_function.write_text(
-                (ROOT / "config" / "fish" / "functions" / "codex.fish").read_text(encoding="utf-8"),
-                encoding="utf-8",
-            )
-            capture_script = "#!/bin/sh\nfor arg do printf '%s\\n' \"$arg\"; done > \"$CODEX_ARGV_CAPTURE\"\n"
-            (bin_dir / "codex").write_text(capture_script, encoding="utf-8")
-            (bin_dir / "codex").chmod(0o755)
-
-            env = dict(os.environ)
-            env["HOME"] = str(home)
-            env["PATH"] = f"{bin_dir}:{env['PATH']}"
-            env["CODEX_ARGV_CAPTURE"] = str(output_path)
-
-            result = subprocess.run(
-                ["fish", "-ic" if interactive else "-c", f"source {codex_function}; codex {codex_args}"],
-                env=env,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-
-            self.assertEqual(result.returncode, 0, msg=result.stderr)
-            return output_path.read_text(encoding="utf-8").splitlines()
+    def test_codex_forwards_arguments_without_injecting_a_profile_or_catalog(self):
+        wrapper = ROOT / "config/fish/functions/codex.fish"
+        with tempfile.TemporaryDirectory() as home:
+            binary = Path(home) / "codex"
+            binary.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+            binary.chmod(0o755)
+            # A leftover profile must not change argument forwarding.
+            legacy = Path(home) / ".codex/ollama-launch.config.toml"
+            legacy.parent.mkdir()
+            legacy.write_text('model = "gpt-oss:120b"\n')
+            ollama = ["exec", "--oss", "--local-provider=ollama", "--model=gpt-oss:120b"]
+            for interactive, args in (
+                (True, ["--version"]),
+                (True, ["exec", "--profile", "deep", "-m", "gpt-5.4", "a b *", ""]),
+                (True, ["exec", "--oss", "--local-provider", "ollama", "-m", "gpt-oss:120b", "-C", "."]),
+                (True, [*ollama, "-c", "model_catalog_json=/tmp/catalog.json", "prompt"]),
+                (True, [*ollama, "--config=model_catalog_json=/tmp/catalog.json", "prompt"]),
+                (True, ["--profile", "ollama-coding", "-C", "."]),
+                (True, ["--profile", "ollama-fast", "-C", "."]),
+                (True, ["--profile", "ollama-research", "-C", "."]),
+                (True, ["--profile", "ollama-coding", "-m", "gpt-oss:120b", "-C", "."]),
+                (False, ["exec", "--profile", "ollama-coding", "-m", "custom-local-model", "prompt"]),
+            ):
+                with self.subTest(interactive=interactive, args=args):
+                    result = subprocess.run(
+                        ["fish", "--no-config", "-ic" if interactive else "-c",
+                         'source "$argv[1]"; or exit 1; codex $argv[2..]', "--", str(wrapper), *args],
+                        env={"HOME": home, "PATH": home + os.pathsep + os.defpath, "TERM": "xterm"},
+                        capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.splitlines(), args)
 
 
 if __name__ == "__main__":
