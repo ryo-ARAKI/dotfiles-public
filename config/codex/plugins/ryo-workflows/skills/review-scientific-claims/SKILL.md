@@ -70,4 +70,5 @@ Separate proposed checks from completed work and preserve manuscripts, code and 
 Review alone authorizes no new simulations, estimates or tests of statistical significance.
 For a proposed change to a claim, show the original, evidence, suggested formulation and difference in meaning.
 Leave adoption to the author and obtain agreement before applying a substantive change in any authorized revision.
+For local prose suggestions in a Typst research report, follow the [report review instructions](../writing-typst-research-reports/SKILL.md#establish-the-task) and reuse this assessment.
 Return findings to the current writing stage without advancing it.
