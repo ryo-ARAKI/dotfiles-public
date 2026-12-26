@@ -1,6 +1,6 @@
 ---
 name: developing-julia-scientific-packages
-description: Use for staged development of a Julia scientific computing or numerical analysis package, from mathematical definitions and API design through tested features and package verification. Excludes standalone derivation checks, numerical result assessment, and isolated Julia fixes.
+description: Use for staged development of Julia scientific computing or numerical analysis packages, including feature additions, optimization and dependency migrations that require design and verification. Excludes isolated Julia fixes and standalone derivation checks, result assessments or test audits.
 ---
 
 # Develop Julia Scientific Packages
@@ -11,16 +11,22 @@ Build directly on the README, documentation, docstrings, source and tests. Keep 
 
 ## Approval and revision
 
-Start at 1 for a new request. On resumption, use the last explicit approval and current feature to locate the next work.
+For a plan alone, describe the affected stages and proposed checks, then stop before editing package files or writing tests.
+On resumption, locate the current feature and last explicit approval. Existing code alone does not establish approval.
+
+- **New package.** Start at 1 and follow every approval stop below.
+- **Existing package.** Check the baseline revision, downstream callers, saved formats and guarantees. Identify the first affected stage and dependent checks. Follow only affected stages, retaining 7 and 9 for each feature you implement.
+- **Combined approval for an existing package.** When asked to prepare a feature's design and tests together, combine its design stops with 7. Present the proposed changes, actual main tests, baseline results and pass criteria. One explicit approval covering all four permits 8. A test outline is insufficient.
+
 Carry forward settled decisions without asking again. Resolve routine details from the project. Ask only about consequential open choices, one at a time, with each option's benefits and drawbacks, a recommendation and its rationale.
 An answer to a design question alone does not approve the stage.
 
-| Work | Stop for explicit approval | After approval |
+| Work | Stop for explicit approval | Next applicable stage |
 | --- | --- | --- |
 | Package design | After each of 1, 2, 3, 4 and 5 | Advance one stage. After 5 start 6 for the first feature. |
 | Feature design | 6 | Prepare 7 for this feature. |
 | Main tests and acceptance criteria | 7 | Implement in 8 and continue directly through 9. |
-| Reviewed feature | 9 | Start 6 for the next feature in dependency order. Once all features are approved, run 10 and continue directly through 11. |
+| User review of the implemented feature | 9 | Start 6 for the next feature in dependency order. Once all features are approved, run 10 and continue directly through 11. |
 | Final review | 11 | Close the development cycle. |
 
 At each stop, show the stage and package or feature, link the actual artifacts, summarize key decisions, evidence and open issues, and wait before starting the next stage.
@@ -29,7 +35,7 @@ Within approved constraints, fix and recheck autonomously.
 If a change to an approved requirement, design, expected value or acceptance criterion becomes necessary, pause affected work before changing it.
 Explain why, identify affected features and evidence, and return to the earliest affected stage for explicit reapproval.
 For example, a tolerance change alone returns to 7, a different numerical method to 6 and a changed mathematical definition to 2.
-Revisit dependent decisions and repeat invalidated checks and approvals. Retain unaffected approvals.
+Revisit dependent decisions and repeat invalidated checks and approvals. Retain unaffected approvals and verification evidence.
 
 ## Package design
 
@@ -57,7 +63,8 @@ Revisit dependent decisions and repeat invalidated checks and approvals. Retain 
    Write and run the main tests with Julia's `Test` or the package's existing harness.
    Cover ordinary, invalid, boundary and special inputs and applicable conservation laws, symmetries and convergence orders.
    For example, test an order claim by comparing errors under refinement against an independent solution in the regime where truncation error dominates.
-   Distinguish expected failures due to missing behavior from broken tests, loading failures or environment problems. Present the tests and criteria for approval before implementing.
+   Distinguish missing behavior from broken tests, loading failures or environment problems. For tests already passing on the baseline, explain which behavior they protect.
+   Present the tests, results and criteria for approval before implementing.
 8. **Implementation and repair.** Implement the approved method, diagnose failures, correct defects and rerun affected checks until the criteria hold or a blocker requires a decision.
    Add regression tests for discoveries, including after implementation. Never tune the reference or loosen thresholds to fit observed output.
    When performance matters, check type stability and measure allocations and execution time on representative inputs after warm-up.
@@ -67,7 +74,8 @@ Revisit dependent decisions and repeat invalidated checks and approvals. Retain 
 
 ## Package verification and final review
 
-10. **Integration.** Run the full package tests, cross-feature integration tests, documented examples and documentation build.
+10. **Integration.** Run the full package tests, cross-feature integration tests, documented examples and documentation build for a new package.
+    For changes, run required checks and cover affected features and their consumers.
     Check representative results for numerical validity and trace the evidence back to the original requirements.
 11. **Final review.** Check consistency of names, notation, APIs and types. Simplify duplicate implementations, unnecessary dependencies and redundant explanations, then reverify affected behavior and documentation.
     Report software correctness separately from scientific validity. State which uses and precision the evidence supports.

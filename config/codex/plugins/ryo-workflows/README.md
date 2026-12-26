@@ -22,7 +22,7 @@ A skill supplies domain knowledge; it does not grant additional permissions or t
 - `writing-typst-research-reports`: new reports, revisions, and read-only reviews connecting research questions, scientific evidence, prose, tables, and report composition while inheriting document formatting.
 - `explore-research-perspectives`: overlooked physical mechanisms in research notes, connections across fields and familiar papers, and a first comparison to distinguish their predictions.
 - `review-scientific-claims`: read-only assessment of what evidence supports, which assumptions matter and how competing explanations could be distinguished, from research ideas to papers across fields.
-- `developing-julia-scientific-packages`: staged Julia package development with approval of mathematical definitions, feature algorithms, tests and results.
+- `developing-julia-scientific-packages`: staged development of Julia scientific packages, including feature additions, performance improvements and dependency migrations.
 - `validate-numerical-results`: fitness of numerical solutions and estimates from simulation, experimental or observational data for a given use and precision.
 - `verify-mathematical-derivations`: standalone or manuscript-based derivation and independent checks in mathematical physics and applied mathematics, including comparisons with code.
 - `proofreading-english-papers`: proofreading and polishing existing English scientific manuscripts while preserving scientific meaning and evidential scope, with Japanese explanations or requested original/revised comparisons.
@@ -60,10 +60,14 @@ Existing figures used as-is require only report-side inclusion and interpretatio
 It separates the most consequential possibility from the first useful comparison and proposes that comparison without running it.
 [Scientific claim review](skills/review-scientific-claims/SKILL.md) can stand alone or address a specific inference during discussion or conclusion drafting.
 It returns the supported scope, consequential gaps and proposed checks to the author without editing the manuscript or running new analyses.
-[Julia package development](skills/developing-julia-scientific-packages/SKILL.md) starts with scope and an outline for approval.
-Example prompt for the plugin
+[Julia package development](skills/developing-julia-scientific-packages/SKILL.md) starts a new package with scope and an outline for approval.
 
 > `$ryo-workflows:developing-julia-scientific-packages で〈開発対象〉の開発をステップ1から始めて．`
+
+For an existing package, follow only the affected stages.
+You can approve the proposed design, main tests, baseline results and acceptance criteria together before implementation, then review the implemented feature.
+
+> `$ryo-workflows:developing-julia-scientific-packages で既存ソルバの高速化案と主要テストを準備し，変更前の実行結果と合格基準を添えて実装前にまとめて提示して．`
 
 [Numerical result validation](skills/validate-numerical-results/SKILL.md) assesses which uses the available accuracy and uncertainty support.
 It checks saved evidence and arithmetic by default, re-estimates only on explicit request and leaves new simulation runs to project procedures.
