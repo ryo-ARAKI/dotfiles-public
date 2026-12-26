@@ -1,46 +1,84 @@
-"""Refresh the enabled local workflow plugin through Codex's installer."""
+"""Identify, compare and refresh the enabled local workflow plugin."""
+import hashlib
 import json
 import os
+import stat
 import subprocess
 from pathlib import Path
 
 from dotfiles_installer.toml_values import tomllib
 
 PLUGIN_NAME = "ryo-workflows"
-PLUGIN_TARGET = "~/plugins/ryo-workflows/"
+PLUGIN_TARGET = f"~/plugins/{PLUGIN_NAME}/"
 
 
-def _files(root: Path) -> dict[Path, bytes]:
-    return {
-        path.relative_to(root): path.read_bytes()
-        for path in root.rglob("*")
-        if path.is_file() and not {".git", "__pycache__"}.intersection(path.relative_to(root).parts)
-    }
+def check_path(path: Path) -> None:
+    for part in reversed((path, *path.parents)):
+        if part.is_symlink():
+            raise ValueError("unsafe path")
+
+
+def inventory(root: Path, label: str, skipped: dict[str, list[str]]) -> dict[str, bytes]:
+    """Read regular files only. Record inaccessible or unexpected nodes separately."""
+    files = {}
+
+    def visit(path):
+        try:
+            mode = path.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                if path == root or path.name != "__pycache__":
+                    for child in path.iterdir():
+                        visit(child)
+                return
+            if path != root and stat.S_ISREG(mode):
+                files[str(path.relative_to(root))] = hashlib.sha256(path.read_bytes()).digest()
+                return
+        except OSError:
+            pass
+        skipped.setdefault(label, []).append(str(path.relative_to(root)))
+
+    try:
+        check_path(root.parent)
+    except (OSError, ValueError):
+        skipped[label] = ["."]
+    else:
+        visit(root)
+    return files
+
+
+def registered_marketplace(home: Path, deployed: Path) -> tuple[str | None, str]:
+    """Identify a unique enabled local registration, or explain why it is absent."""
+    market = home / ".agents/plugins/marketplace.json"
+    config = home / ".codex/config.toml"
+    for path in (market, config):
+        check_path(path)
+        if not path.is_file():
+            return None, "missing registration or config"
+    data = json.loads(market.read_text(encoding="utf-8"))
+    name = data["name"]
+    if not name or name in {".", ".."} or Path(name).name != name:
+        raise ValueError("invalid marketplace")
+    sources = [p["source"] for p in data.get("plugins", []) if p.get("name") == PLUGIN_NAME]
+    if (len(sources) != 1 or sources[0].get("source") != "local"
+            or home / sources[0]["path"] != deployed):
+        return None, "registration does not uniquely identify this deployment"
+    if tomllib is None:
+        raise ValueError("Workflow plugin cache verification requires Python 3.11 or newer (tomllib)")
+    settings = tomllib.loads(config.read_text(encoding="utf-8"))
+    if settings.get("plugins", {}).get(f"{PLUGIN_NAME}@{name}", {}).get("enabled") is not True:
+        return None, "plugin disabled or absent"
+    check_path(deployed)
+    check_path(home / ".codex/plugins/cache" / name / PLUGIN_NAME)
+    return name, ""
 
 
 def refresh_workflows_cache(home: Path, *, dry_run: bool) -> str:
     """Only refresh an already-enabled plugin registered from our local payload."""
-    marketplace_path = home / ".agents/plugins/marketplace.json"
-    config_path = home / ".codex/config.toml"
-    if not marketplace_path.is_file() or not config_path.is_file():
-        return "plugin cache skipped: no local registration or Codex config"
-    if tomllib is None:
-        raise ValueError("Workflow plugin cache refresh requires Python 3.11 or newer (tomllib)")
-    marketplace = json.loads(marketplace_path.read_text(encoding="utf-8"))
-    marketplace_name = marketplace["name"]
-    plugin_id = f"{PLUGIN_NAME}@{marketplace_name}"
-    config = tomllib.loads(config_path.read_text(encoding="utf-8"))
-    if config.get("plugins", {}).get(plugin_id, {}).get("enabled") is not True:
-        return f"plugin cache skipped: {plugin_id} is not enabled"
-    deployed = home / "plugins" / PLUGIN_NAME
-    registered = any(
-        plugin.get("name") == PLUGIN_NAME
-        and plugin.get("source", {}).get("source") == "local"
-        and (home / plugin["source"]["path"]).resolve() == deployed.resolve()
-        for plugin in marketplace.get("plugins", [])
-    )
-    if not registered:
-        return "plugin cache skipped: workflow plugin is not registered from the deployed directory"
+    deployed = home / PLUGIN_TARGET.removeprefix("~/")
+    name, reason = registered_marketplace(home, deployed)
+    if name is None:
+        return f"plugin cache skipped: {reason}"
+    plugin_id = f"{PLUGIN_NAME}@{name}"
     command = ["codex", "plugin", "add", plugin_id, "--json"]
     if dry_run:
         return "would refresh plugin cache: " + " ".join(command)
@@ -49,11 +87,13 @@ def refresh_workflows_cache(home: Path, *, dry_run: bool) -> str:
         env=dict(os.environ, CODEX_HOME=str(home / ".codex")),
     )
     installed = json.loads(result.stdout)
-    cache = Path(installed["installedPath"]).resolve()
-    expected_parent = (home / ".codex/plugins/cache" / marketplace_name / PLUGIN_NAME).resolve()
-    if installed.get("pluginId") != plugin_id or cache.parent != expected_parent:
+    cache = Path(installed["installedPath"])
+    expected_parent = home / ".codex/plugins/cache" / name / PLUGIN_NAME
+    if installed.get("pluginId") != plugin_id or cache.parent != expected_parent or cache.name == "..":
         raise ValueError("Codex returned an unexpected plugin cache target")
-    source_files, cache_files = _files(deployed), _files(cache)
-    if not source_files or source_files != cache_files:
+    skipped = {}
+    source_files = inventory(deployed, "deployment", skipped)
+    cache_files = inventory(cache, "cache", skipped)
+    if skipped or not source_files or source_files != cache_files:
         raise ValueError(f"plugin cache differs from deployed files: {cache}")
     return f"plugin cache verified: {plugin_id} ({len(source_files)} files); start a new Codex session"

@@ -425,7 +425,10 @@ The private layer adds repository-specific skills and retains its existing marke
 registration, plugin ID, and enablement. Update both source checkouts together.
 Public-only users can register and enable the deployed plugin through their local plugin setup.
 Local installs selecting `~/plugins/ryo-workflows/` automatically refresh and verify the
-Codex cache for the already-enabled plugin registered from that directory.
+Codex cache for an enabled plugin with a single local registration pointing to that directory.
+The [read-only comparison](config/codex/plugins/ryo-workflows/README.md#source-and-deployment)
+and refresh use the same registration and regular-file checks.
+An ambiguous registration skips refresh. A linked or unreadable payload cannot pass verification.
 Dry-run previews the refresh; remote or unrelated installs do not run it.
 For a scoped local update of the combined plugin:
 
