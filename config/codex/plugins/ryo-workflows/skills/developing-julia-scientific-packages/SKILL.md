@@ -1,0 +1,75 @@
+---
+name: developing-julia-scientific-packages
+description: Use for staged development of a Julia scientific computing or numerical analysis package, from mathematical definitions and API design through tested features and package verification. Excludes standalone derivation checks, numerical result assessment, and isolated Julia fixes.
+---
+
+# Develop Julia Scientific Packages
+
+The user decides and approves. Codex prepares the designs, writes tests and code, fixes defects, verifies results and reviews the work.
+Read the request, prior decisions and current package sources, including Project.toml, examples, docs and tests where present.
+Build directly on the README, documentation, docstrings, source and tests. Keep each decision where its users need it and avoid a parallel design document.
+
+## Approval and revision
+
+Start at 1 for a new request. On resumption, use the last explicit approval and current feature to locate the next work.
+Carry forward settled decisions without asking again. Resolve routine details from the project. Ask only about consequential open choices, one at a time, with each option's benefits and drawbacks, a recommendation and its rationale.
+An answer to a design question alone does not approve the stage.
+
+| Work | Stop for explicit approval | After approval |
+| --- | --- | --- |
+| Package design | After each of 1, 2, 3, 4 and 5 | Advance one stage. After 5 start 6 for the first feature. |
+| Feature design | 6 | Prepare 7 for this feature. |
+| Main tests and acceptance criteria | 7 | Implement in 8 and continue directly through 9. |
+| Reviewed feature | 9 | Start 6 for the next feature in dependency order. Once all features are approved, run 10 and continue directly through 11. |
+| Final review | 11 | Close the development cycle. |
+
+At each stop, show the stage and package or feature, link the actual artifacts, summarize key decisions, evidence and open issues, and wait before starting the next stage.
+Apply requested revisions at the same stage and present it again for approval. If a revision affects an earlier approval, follow the reapproval rule below first.
+Within approved constraints, fix and recheck autonomously.
+If a change to an approved requirement, design, expected value or acceptance criterion becomes necessary, pause affected work before changing it.
+Explain why, identify affected features and evidence, and return to the earliest affected stage for explicit reapproval.
+For example, a tolerance change alone returns to 7, a different numerical method to 6 and a changed mathematical definition to 2.
+Revisit dependent decisions and repeat invalidated checks and approvals. Retain unaffected approvals.
+
+## Package design
+
+1. **Scope.** Identify the purpose, users, use cases, requirements, inclusions and exclusions.
+   Organize features hierarchically and turn them into a README outline and documentation chapters.
+2. **Mathematical contract.** Define the problem, assumptions, validity conditions and inputs and outputs exchanged by features.
+   Write display equations followed by bullets defining the variables and interpreting the equations.
+   Use consistent notation and map original symbols to package notation and code names.
+   Attribute original definitions and identify local modifications. Distinguish exact definitions from approximations and defer algorithm selection to 6.
+3. **Public API.** Start with Julia usage examples and derive public types and function signatures.
+   Document arguments, return values, preconditions, side effects and exceptions in docstrings.
+   Make mutation visible in examples and use Julia's `!` convention where appropriate.
+4. **Internal structure.** Assign responsibilities and dependencies across files, modules, types and functions.
+   Specify data representation, multiple dispatch and internal interfaces. Write type definitions and function skeletons, leaving numerical behavior for 8.
+   Follow Julia conventions and reuse existing implementations, standard libraries and current dependencies. Justify any new dependency or abstraction by a concrete need.
+5. **Development order.** Trace each use case through the equations, API and internal design.
+   Resolve inconsistencies and set the scope and completion conditions for each feature in dependency order.
+
+## One feature at a time
+
+6. **Numerical algorithm.** Derive the chosen method from the approved definition and explain the selection and its limits.
+   Provide pseudocode and map equations to functions. Analyze accuracy, stability, computational cost and memory use in terms of problem size.
+7. **Acceptance before implementation.** Specify the observable, independent reference solution or mathematical property, expected value, comparison metric and pass condition.
+   Justify tolerances from the intended precision and relevant error sources. Near zero, choose an appropriate absolute scale.
+   Write and run the main tests with Julia's `Test` or the package's existing harness.
+   Cover ordinary, invalid, boundary and special inputs and applicable conservation laws, symmetries and convergence orders.
+   For example, test an order claim by comparing errors under refinement against an independent solution in the regime where truncation error dominates.
+   Distinguish expected failures due to missing behavior from broken tests, loading failures or environment problems. Present the tests and criteria for approval before implementing.
+8. **Implementation and repair.** Implement the approved method, diagnose failures, correct defects and rerun affected checks until the criteria hold or a blocker requires a decision.
+   Add regression tests for discoveries, including after implementation. Never tune the reference or loosen thresholds to fit observed output.
+   When performance matters, check type stability and measure allocations and execution time on representative inputs after warm-up.
+9. **Feature review.** Trace equations to code and tests in both directions, including assumptions, indexing, mutation and error paths.
+   Remove duplication and unnecessary abstractions, update examples, docstrings and explanations, and rerun affected checks.
+   Show results against the feature's completion conditions and identify remaining issues.
+
+## Package verification and final review
+
+10. **Integration.** Run the full package tests, cross-feature integration tests, documented examples and documentation build.
+    Check representative results for numerical validity and trace the evidence back to the original requirements.
+11. **Final review.** Check consistency of names, notation, APIs and types. Simplify duplicate implementations, unnecessary dependencies and redundant explanations, then reverify affected behavior and documentation.
+    Report software correctness separately from scientific validity. State which uses and precision the evidence supports.
+    Include reproducible commands, Julia and project environment, inputs and relevant settings, measured versus estimated results, limitations, unverified items and unresolved issues.
+    Request final approval.

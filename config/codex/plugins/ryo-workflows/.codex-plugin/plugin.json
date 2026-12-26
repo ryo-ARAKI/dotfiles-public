@@ -1,7 +1,7 @@
 {
   "name": "ryo-workflows",
   "version": "0.1.1",
-  "description": "Reusable dotfiles, arXiv diff PDF, research result packaging and integration, Typst research reports, mathematical derivations, numerical result validation, exploration of physical mechanisms, scientific claim review, English paper proofreading, scientific figure creation/editing/review and packaging, browser-editable Typst schematics, and travel-calendar workflows.",
+  "description": "Reusable dotfiles, arXiv diff PDF, research result packaging and integration, Typst research reports, mathematical derivations, Julia scientific package development, numerical result validation, exploration of physical mechanisms, scientific claim review, English paper proofreading, scientific figure creation/editing/review and packaging, browser-editable Typst schematics, and travel-calendar workflows.",
   "author": {
     "name": "Ryo"
   },
@@ -21,6 +21,7 @@
     "reports",
     "mathematics",
     "derivations",
+    "julia",
     "numerical",
     "convergence",
     "uncertainty",
@@ -43,7 +44,7 @@
   "interface": {
     "displayName": "Ryo Workflows",
     "shortDescription": "Reusable dotfiles, document, and travel workflows for Codex.",
-    "longDescription": "Reusable workflows for managed dotfiles deployment, complete arXiv source-version diff PDFs, packing saved research results, verifying receipts, integrating inputs and drafting remote-agent instructions, writing or reviewing Typst research reports, deriving and independently checking equations in mathematical physics and applied mathematics, checking the accuracy and uncertainty of numerical results, exploring overlooked physical mechanisms, assessing scientific claims and distinguishing competing explanations, proofreading existing English scientific manuscripts while preserving scientific meaning and explaining important changes in Japanese, creating, editing, or reviewing scientific Typst figures without modifying artifacts in review mode, scientific Typst schematics with PNG composition choices for new figures, editable Typst after adoption, and Schemock JSON for requested browser editing or existing editable handoffs, portable editable figure bundles, and calendar files from travel reservation Markdown.",
+    "longDescription": "Reusable workflows for managed dotfiles deployment, complete arXiv source-version diff PDFs, packing saved research results, verifying receipts, integrating inputs and drafting remote-agent instructions, writing or reviewing Typst research reports, deriving and independently checking equations in mathematical physics and applied mathematics, developing Julia scientific packages with staged approvals, checking the accuracy and uncertainty of numerical results, exploring overlooked physical mechanisms, assessing scientific claims and distinguishing competing explanations, proofreading existing English scientific manuscripts while preserving scientific meaning and explaining important changes in Japanese, creating, editing, or reviewing scientific Typst figures without modifying artifacts in review mode, scientific Typst schematics with PNG composition choices for new figures, editable Typst after adoption, and Schemock JSON for requested browser editing or existing editable handoffs, portable editable figure bundles, and calendar files from travel reservation Markdown.",
     "developerName": "Ryo",
     "category": "Productivity",
     "capabilities": [
@@ -61,6 +62,7 @@
       "Find mechanisms my measurements might miss and propose how to tell them apart",
       "Assess how far the evidence supports a scientific claim",
       "Derive and independently check an equation",
+      "Develop a Julia scientific package starting with scope and requirements",
       "Check whether numerical results are accurate enough for a comparison",
       "Proofread an English paper and explain changes in Japanese",
       "Create calendar files from travel reservations",
