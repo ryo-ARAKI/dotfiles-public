@@ -93,6 +93,14 @@ class DgxLocalTests(unittest.TestCase):
         lines = (self.home / "calls").read_text().splitlines()
         return [args for tool, *args in map(json.loads, lines) if tool == name]
 
+    def reset_tunnel_and_calls(self, *, connected=False):
+        master = self.home / "master"
+        if connected:
+            master.touch()
+        else:
+            master.unlink(missing_ok=True)
+        (self.home / "calls").unlink(missing_ok=True)
+
     def test_launch_and_reuse(self):
         for command, tag in (("codex-muse", MUSE), ("codex-flint", FLINT)):
             result = self.fish(f"{command} --no-alt-screen 'a b *' ''")
@@ -137,6 +145,7 @@ class DgxLocalTests(unittest.TestCase):
     def test_incomplete_response_never_prints_a_success(self):
         for command, endpoint in (("dgx-connect", "version"), ("dgx-models", "tags")):
             with self.subTest(endpoint=endpoint):
+                self.reset_tunnel_and_calls()
                 result = self.fish(command, CURL_FAIL=endpoint)
                 self.assertEqual(result.returncode, 28, result.stderr)
                 self.assertEqual(result.stdout, "")
@@ -185,17 +194,26 @@ class DgxLocalTests(unittest.TestCase):
         self.assertFalse(self.calls("curl") or self.calls("codex"))
 
     def test_failures_stop_before_codex(self):
-        for failure in (
-            dict(SS_FAIL="1"), dict(CURL_FAIL="version"),
-            dict(VERSION="{}"), dict(CURL_FAIL="tags"), dict(TAGS="not JSON"),
-            dict(TAGS='{"models":[{"name":"muse-glimmer-1.5:30b\\nother"}]}'),
-            dict(TAGS='{"models":[{"name":"muse-glimmer-1.5:30b-extra"}]}'),
-            dict(TAGS='{"models":[]}'), dict(DROP="1"),
+        both_endpoints = ["version", "tags"]
+        for failure, endpoints, diagnostic in (
+            (dict(SS_FAIL="1"), [], "11434"),
+            (dict(CURL_FAIL="version"), ["version"], "version"),
+            (dict(VERSION="{}"), ["version"], "version"),
+            (dict(CURL_FAIL="tags"), both_endpoints, "tags"),
+            (dict(TAGS="not JSON"), both_endpoints, "tags"),
+            (dict(TAGS=json.dumps({"models": [{"name": MUSE + "\nother"}]})), both_endpoints, "tags"),
+            (dict(TAGS=json.dumps({"models": [{"name": MUSE + "-extra"}]})), both_endpoints, MUSE),
+            (dict(TAGS='{"models":[]}'), both_endpoints, MUSE),
+            (dict(DROP="1"), both_endpoints, "11434"),
         ):
             with self.subTest(failure=failure):
+                # API errors start with a known tunnel. Only the listener failure needs a cold start.
+                self.reset_tunnel_and_calls(connected=bool(endpoints))
                 result = self.fish("codex-muse", **failure)
                 self.assertNotEqual(result.returncode, 0)
-                self.assertTrue(result.stderr)
+                self.assertIn(diagnostic, result.stderr)
+                self.assertTrue(self.calls("ss"))
+                self.assertEqual([args[-1].rsplit("/", 1)[-1] for args in self.calls("curl")], endpoints)
                 self.assertFalse(self.calls("codex"))
 
     def test_status_uses_normal_alias_without_a_tunnel(self):
