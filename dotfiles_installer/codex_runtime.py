@@ -15,11 +15,14 @@ except ModuleNotFoundError:  # pragma: no cover - fail closed on Python < 3.11
 
 
 _PRESERVE_TABLES = {"plugins", "mcp_servers", "marketplaces"}
-_PRESERVE_SCALARS = {
-    ("features", "hooks"),
-    ("notice", "hide_rate_limit_model_nudge"),
-    ("tui", "screen_reader_detection_done"),
-    ("desktop", "followUpQueueMode"),
+_PRESERVED_SCALAR_TYPES: dict[tuple[str, ...], type] = {
+    ("features", "hooks"): bool,
+    ("notice", "hide_rate_limit_model_nudge"): bool,
+    ("tui", "screen_reader_detection_done"): bool,
+    ("tui", "recap_2026_seen"): bool,
+    ("desktop", "followUpQueueMode"): str,
+    ("desktop", "migratedFollowUpQueueToSteer"): bool,
+    ("desktop", "conversationDetailMode"): str,
 }
 _PRESERVE_MAPS = {
     ("notice", "model_migrations"),
@@ -75,7 +78,7 @@ def _allowed_existing(path: tuple[str, ...]) -> bool:
         return True
     if path[0] in _PRESERVE_TABLES and len(path) >= 2:
         return True
-    if len(path) == 2 and path in _PRESERVE_SCALARS:
+    if path in _PRESERVED_SCALAR_TYPES:
         return True
     if len(path) >= 3 and path[:2] in _PRESERVE_MAPS:
         return True
@@ -92,27 +95,19 @@ def _display_path(path: tuple[str, ...]) -> str:
 
 
 def _validate_preserved_type(path: tuple[str, ...], value: Any) -> None:
-    expected: type | None = None
+    expected = _PRESERVED_SCALAR_TYPES.get(path)
     if path in {("features",), ("hooks",)} or (path[:2] == _HOOK_STATE_PREFIX and len(path) in {2, 3}):
         expected = dict
     elif len(path) == 4 and path[:2] == _HOOK_STATE_PREFIX:
         expected = bool if path[3] == "enabled" else str
     elif len(path) == 3 and path[0] == "projects" and path[2] == "trust_level":
         expected = str
-    elif path in {
-        ("features", "hooks"),
-        ("notice", "hide_rate_limit_model_nudge"),
-        ("tui", "screen_reader_detection_done"),
-    }:
-        expected = bool
     elif len(path) == 3 and path[:2] == ("notice", "model_migrations"):
         expected = str
     elif len(path) == 3 and path[:2] == ("tui", "model_availability_nux"):
         if type(value) in {bool, int}:
             return
         expected = bool
-    elif path == ("desktop", "followUpQueueMode"):
-        expected = str
     if expected is not None and type(value) is not expected:
         raise ValueError(f"Codex config type conflict at {_display_path(path)}")
 
