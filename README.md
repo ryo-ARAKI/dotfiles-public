@@ -105,6 +105,7 @@ See the [Codex configuration design](config/codex/README.md) for responsibilitie
 4. Preview and confirm changes in order: ordinary files (including composed settings), Codex base config, profiles, then `AGENTS.md`.
    Recheck each changed target before writing. A content or permission change since planning stops application.
    Existing files are backed up before installing the previewed bytes. A mode-only change leaves the content intact.
+   Ordinary copies use the planned source timestamps and the manifest mode. Source extended attributes are outside the manifest contract.
 5. For local workflow updates, [refresh the enabled plugin cache](#reusable-workflows-and-scripts), then report the run summary.
 
 Generated-file previews show paths and changed/retained key names without printing values.
