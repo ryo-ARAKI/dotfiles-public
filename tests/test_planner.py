@@ -1,10 +1,18 @@
 import unittest
 
 from dotfiles_installer.manifest import ManifestEntry
-from dotfiles_installer.planner import build_plan
+from dotfiles_installer.planner import build_plan, build_plan_report
 
 
 class BuildPlanTests(unittest.TestCase):
+    def test_layer_precedes_specificity_and_all_losers_are_reported(self):
+        host = ManifestEntry("host", "host", "~/file", "0644", "always")
+        private = ManifestEntry("private", "private", "~/file", "0644", "remote")
+        base = ManifestEntry("base", "base", "~/file", "0644", "remote")
+        report = build_plan_report([private, host, base], context="remote")
+        self.assertEqual(report.selected, {"~/file": host})
+        self.assertEqual(report.overridden, {"~/file": (private, base)})
+
     def test_private_overrides_base_for_same_target(self) -> None:
         entries = [
             ManifestEntry("base", "home/.bashrc", "~/.bashrc", "0644", "always"),

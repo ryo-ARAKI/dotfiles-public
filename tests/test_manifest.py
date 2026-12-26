@@ -103,6 +103,16 @@ class LoadManifestTests(unittest.TestCase):
             ],
         )
 
+    def test_invalid_context_and_mode_identify_the_manifest_row(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "base.tsv"
+            for row in ("file\t~/file\t0644\tloacl", "file\t~/file\t0688\talways",
+                        "file\t~/file\t-1\tlocal", "file\t\t0644\tlocal"):
+                with self.subTest(row=row):
+                    path.write_text(f"# header\n{row}\n")
+                    with self.assertRaisesRegex(ValueError, r"base.tsv at line 2"):
+                        load_manifest(path, "base")
+
     def test_load_manifest_rejects_ambiguous_duplicate_context_rows(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             manifest_path = Path(tmp) / "base.tsv"
