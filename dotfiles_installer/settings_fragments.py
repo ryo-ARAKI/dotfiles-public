@@ -5,12 +5,8 @@ import json
 import re
 from pathlib import Path
 
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - Python < 3.11
-    tomllib = None
-
 from dotfiles_installer.manifest import ManifestEntry
+from dotfiles_installer.toml_values import quote, toml_value, tomllib
 
 
 FRAGMENTS = {
@@ -67,23 +63,6 @@ def _merge(base: dict, private: dict) -> dict:
     return result
 
 
-def _toml_value(value) -> str:
-    if isinstance(value, str):
-        return json.dumps(value, ensure_ascii=False)
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, (int, float)):
-        return repr(value)
-    if isinstance(value, list):
-        return "[" + ", ".join(_toml_value(item) for item in value) + "]"
-    if isinstance(value, dict):
-        return "{ " + ", ".join(
-            f"{json.dumps(key, ensure_ascii=False)} = {_toml_value(item)}"
-            for key, item in value.items()
-        ) + " }"
-    raise ValueError("Unsupported TOML setting type")
-
-
 def compose_settings(
     entry: ManifestEntry, *, base_root: Path, private_root: Path | None,
 ) -> tuple[bytes | None, str | None]:
@@ -102,13 +81,13 @@ def compose_settings(
         if fragment.endswith(".toml"):
             data = _merge(tomllib.loads(public_text), tomllib.loads(private_text))
             content = "\n".join(
-                f"{json.dumps(key, ensure_ascii=False)} = {_toml_value(value)}"
+                f"{quote(key)} = {toml_value(value)}"
                 for key, value in data.items()
             ) + "\n"
             tomllib.loads(content)
         else:
             data = _merge(load_jsonc(public_text), load_jsonc(private_text))
-            content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+            content = json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + "\n"
     except (ValueError, TypeError, OSError):
         # Parser errors may contain private values. Report only managed paths.
         raise ValueError(f"Cannot compose settings: {entry.source} + {fragment}") from None

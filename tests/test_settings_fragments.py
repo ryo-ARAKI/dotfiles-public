@@ -134,6 +134,7 @@ style = "bold red"
             '{"private-value": 1, "private-value": 2}',
             '{"private-value": NaN}',
             '{"private-value": Infinity}',
+            '{"private-value": 1e999}',
         ):
             with self.subTest(private=private):
                 self.write(self.private / "config/Code/User/settings.private.json", private)

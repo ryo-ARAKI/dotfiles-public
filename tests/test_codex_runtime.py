@@ -9,6 +9,44 @@ from dotfiles_installer.codex_runtime import plan_codex_runtime
 
 
 class CodexRuntimeTests(unittest.TestCase):
+    def test_changes_and_retained_state_use_redacted_names_across_roundtrip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "config.toml"
+            existing = (
+                'model_auto_compact_token_limit = 160000\n'
+                '[plugins."日本語"]\nenabled = true\n'
+                '[mcp_servers.example]\nargs = [{ token = "synthetic-secret" }]\n'
+                '[tui.model_availability_nux]\nprivate = false\n'
+            )
+            target.write_text(existing)
+            managed = '[agents.reviewer]\nconfig_file = "reviewer.config.toml"\n'
+            plan = plan_codex_runtime(managed, target_path=target, source_label="x", target_label="target")
+            expected = tomllib.loads(existing) | tomllib.loads(managed)
+            del expected["model_auto_compact_token_limit"]
+            self.assertEqual(tomllib.loads(plan.content), expected)
+            self.assertEqual(set(plan.changed_keys), {"model_auto_compact_token_limit", "agents.reviewer.config_file"})
+            self.assertEqual(set(plan.preserved_keys), {
+                "plugins.*.enabled", "mcp_servers.*.args", "tui.model_availability_nux.*",
+            })
+            target.write_text(plan.content)
+            second = plan_codex_runtime(managed, target_path=target, source_label="x", target_label="target")
+            self.assertEqual(second.content, plan.content)
+            self.assertEqual(second.changed_keys, ())
+
+    def test_retained_dynamic_entries_reject_wrong_shapes_and_mask_identifiers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "config.toml"
+            for setting in (
+                'plugins.private = true', 'projects.private = "trusted"',
+                'notice.model_migrations.private = false', 'tui.model_availability_nux.private = "1"',
+                'projects.private.unknown = "something"',
+            ):
+                with self.subTest(setting=setting):
+                    target.write_text(setting)
+                    with self.assertRaises(ValueError) as caught:
+                        plan_codex_runtime("", target_path=target, source_label="x", target_label="target")
+                    self.assertNotIn("private", str(caught.exception))
+
     def test_explicit_managed_compaction_limit_remains_authoritative(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "config.toml"
