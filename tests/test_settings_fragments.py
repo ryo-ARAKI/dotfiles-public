@@ -104,6 +104,29 @@ style = "bold red"
         self.assertFalse((self.home / "marker").exists())
         self.assertNotIn("private-value", result.stdout + result.stderr)
 
+    def test_only_reads_selected_winners_and_missing_input_prevents_partial_install(self):
+        self.add("home/marker", "~/marker", "new content")
+        self.rows.append("home/missing\t~/missing\t0644\tlocal\n")
+        result = self.run_install()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("home/missing", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(list(self.home.iterdir()), [])
+
+        result = self.run_install("--only", "marker")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.home / "marker").read_text(), "new content")
+        self.assertFalse((self.home / ".dotfiles-backup").exists())
+
+    def test_manifest_and_generated_file_cannot_write_the_same_target(self):
+        self.add("home/marker", "~/marker", "must not be installed")
+        self.add("home/misplaced", str(self.home / ".codex/config.toml"), "private-value")
+        result = self.run_install()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("config.toml", result.stderr)
+        self.assertNotIn("private-value", result.stdout + result.stderr)
+        self.assertEqual(list(self.home.iterdir()), [])
+
     def test_ambiguous_or_non_json_values_stop_before_any_manifest_write(self):
         self.add("home/marker", "~/marker", "must not be installed")
         self.add("config/Code/User/settings.json", "~/.config/Code/User/settings.json", "{}")

@@ -1,4 +1,7 @@
-def detect_context(explicit: str | None, environ: dict[str, str]) -> str:
+from collections.abc import Mapping
+
+
+def detect_context(explicit: str | None, environ: Mapping[str, str]) -> str:
     if explicit in {"local", "remote"}:
         return explicit
     if environ.get("SSH_CONNECTION") or environ.get("SSH_TTY"):

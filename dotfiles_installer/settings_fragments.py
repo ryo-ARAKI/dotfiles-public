@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
 from pathlib import Path
 
 try:
@@ -19,12 +18,6 @@ FRAGMENTS = {
     "~/.config/Code/User/settings.json": "config/Code/User/settings.private.json",
 }
 _JSON_STRING = r'"(?:[^"\\]|\\.)*"'
-
-
-@dataclass(frozen=True)
-class SettingsPlan:
-    content: bytes
-    fragment: str
 
 
 def fragment_for(entry: ManifestEntry) -> str | None:
@@ -91,15 +84,16 @@ def _toml_value(value) -> str:
     raise ValueError("Unsupported TOML setting type")
 
 
-def plan_private_settings(
+def compose_settings(
     entry: ManifestEntry, *, base_root: Path, private_root: Path | None,
-) -> SettingsPlan | None:
+) -> tuple[bytes | None, str | None]:
+    """Return composed bytes and their private source label, or use the ordinary file."""
     fragment = fragment_for(entry)
     if fragment is None or private_root is None:
-        return None
+        return None, None
     private_path = private_root / fragment
     if not private_path.exists():
-        return None
+        return None, None
     if fragment.endswith(".toml") and tomllib is None:
         raise ValueError("Starship private settings require Python 3.11 or newer (tomllib)")
     try:
@@ -118,4 +112,4 @@ def plan_private_settings(
     except (ValueError, TypeError, OSError):
         # Parser errors may contain private values. Report only managed paths.
         raise ValueError(f"Cannot compose settings: {entry.source} + {fragment}") from None
-    return SettingsPlan(content.encode("utf-8"), fragment)
+    return content.encode("utf-8"), fragment
