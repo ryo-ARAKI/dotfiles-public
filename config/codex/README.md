@@ -19,7 +19,8 @@ The implementation uses the Python standard library; TOML validation/retention r
 | `install` | Select sources, preflight selected files, confirm changes, apply them in order, and report status/errors. |
 | `apply.py`, `settings_fragments.py`, `reporting.py` | Ordinary manifest copying, optional editor/prompt fragment composition, and text/status presentation. |
 | `rules/default.rules`, `plugins/ryo-workflows/`, handoff template | Read-command approval rules, reusable domain workflows, and session handoff guidance; installed as manifest payloads. Vendor caches remain upstream-owned. |
-| `../fish/functions/codex.fish`, `../fish/conf.d/95-codex-dgx.fish` | Argument forwarding and the explicit local-model launch abbreviation. Model/profile policy stays in TOML. |
+| `../fish/functions/codex.fish` | Forward arguments unchanged to the Codex CLI. |
+| [95-codex-dgx.fish](../fish/conf.d/95-codex-dgx.fish) | Local-only SSH tunnel and model launchers for Spark inference with a local workspace. |
 
 ```mermaid
 flowchart TD
@@ -40,6 +41,34 @@ Manifest precedence selects complete files, while runtime retention merges only 
 These are different contracts and must stay distinct.
 All selected Codex plans are built before any file is written, including ordinary files.
 Application order is ordinary payloads, base config, selected profiles, then AGENTS.
+
+## Local Codex with DGX Spark
+
+Run these commands in the local project directory with OpenSSH, Linux `ss`, `curl`, `jq`, and Codex CLI available.
+Keep the destination, identity, and `LocalForward 11434 127.0.0.1:11434` for `spark-ollama-codex` in the local SSH config.
+Reserve `~/.ssh/codex-dgx-local.sock` for these functions.
+
+```fish
+dgx-connect
+dgx-models
+codex-muse 'Inspect the Julia project without editing it'
+codex-muse --xhigh
+codex-flint
+dgx-status
+dgx-disconnect
+```
+
+The launchers and `dgx-models` open the tunnel as needed and check the SSH master against the listener PID.
+If port 11434 is occupied, check `ss -ltnp 'sport = :11434'` and close a manual forward from its original terminal before retrying.
+Keep the tunnel open until all local sessions exit, then use `dgx-disconnect` to stop that master.
+Only `dgx-status` uses the regular `dgx` alias to run remote diagnostics.
+
+The launchers check the exact installed tag before starting Codex with workspace writes and on-request human review.
+Keep installed models stable during startup because [Codex 0.180.0](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/ollama/src/lib.rs) can pull a model if its own later check reports it missing.
+Use ordinary `codex` for a different provider, model, profile or approval policy.
+Muse requests `high` by default and accepts `--xhigh` as its first argument.
+The CLI sends `reasoning.effort` through the Responses API, and [Ollama maps it using model metadata](https://docs.ollama.com/api/openai-compatibility#responses-api).
+Check the installed model's `thinking` field with [`/api/show`](https://docs.ollama.com/capabilities/thinking) before relying on a specific level.
 
 ## Working Agreements and references
 

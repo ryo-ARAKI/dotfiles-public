@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CodexDgxLauncherTests(unittest.TestCase):
-    def test_local_launcher_is_a_bare_visible_model_abbreviation(self) -> None:
+    def test_local_launcher_replaces_the_legacy_abbreviation(self) -> None:
         launcher = ROOT / "config" / "fish" / "conf.d" / "95-codex-dgx.fish"
 
         result = subprocess.run(
@@ -15,7 +15,9 @@ class CodexDgxLauncherTests(unittest.TestCase):
                 "fish",
                 "--no-config",
                 "-ic",
-                f'source "{launcher}"; abbr --show | string match -- "*codex-dgx*"',
+                f'source "{launcher}"; or exit 1; '
+                'if abbr --query codex-dgx; exit 2; end; '
+                'functions --query codex-muse codex-flint dgx-connect dgx-disconnect dgx-models dgx-status',
             ],
             capture_output=True,
             text=True,
@@ -23,10 +25,6 @@ class CodexDgxLauncherTests(unittest.TestCase):
         )
 
         self.assertEqual(result.returncode, 0, msg=result.stderr)
-        self.assertEqual(
-            result.stdout.strip(),
-            "abbr -a -- codex-dgx 'codex --oss --local-provider ollama -m gpt-oss:120b'",
-        )
 
 
 if __name__ == "__main__":
