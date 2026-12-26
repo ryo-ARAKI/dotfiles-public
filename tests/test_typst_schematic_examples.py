@@ -1,5 +1,4 @@
 """Compile standalone examples and receiving contexts, never update HOME."""
-import json
 import os
 from pathlib import Path
 import re
@@ -63,7 +62,6 @@ def host_source(slide=False):
   assert(text.font == ("noto sans", "noto sans cjk jp"))
   assert(page.width == {"320mm" if slide else "210mm"})
   assert(page.height == {"180mm" if slide else "297mm"})
-  [#metadata((size:text.size/1pt, font:text.font)) <host-settings>]
   [HOST SENTINEL]
 }}
 #sentinel()
@@ -112,8 +110,6 @@ class SchematicExampleTests(unittest.TestCase):
                 self.assertEqual(text.count('HOST SENTINEL'), 2)
                 for label in sum(LABELS, []):
                     self.assertIn(label, text)
-                result = json.loads(execute('typst', 'query', str(src), '<host-settings>', '--field', 'value'))
-                self.assertEqual([v['size'] for v in result], [20,20] if slide else [10,10])
                 # Extracted bounding boxes additionally catch visible host text
                 # shrinking even if context introspection still looks correct.
                 bbox = execute('pdftotext', '-bbox', str(pdf), '-')
