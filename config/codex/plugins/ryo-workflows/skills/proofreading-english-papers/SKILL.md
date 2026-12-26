@@ -53,8 +53,12 @@ Quantification needs supplied values and an identified comparison quantity and r
 Generalization beyond tested systems, populations, or conditions needs a supporting argument even with “expected to apply,” and must remain distinct from validated results.
 Substituting a related technical concept is a meaning change unless supplied definitions and conditions establish equivalence.
 
-When meaning is not unique or supporting evidence is missing, preserve the affected scientific claim in the revised text, identify it as unresolved, and ask the single question needed for the next decision.
-Continue other determinate revisions; do not present the whole passage as settled.
+Use supplied definitions to resolve which quantity, reference, assumption or stopping condition the wording denotes.
+If several readings remain possible or evidence is missing, preserve the affected claim, flag the uncertainty and continue independent corrections.
+For example, keep “estimation method dependency on mutual information” unchanged and ask what depends on what if the direction is unclear.
+Only when the author compares estimates across methods, write “how estimates of mutual information depend on the estimation method.”
+Ask one question only when the answer would change the requested revision.
+An aim alone establishes no finding and needs no outcome question for ordinary proofreading.
 If manuscript text conflicts with intent notes or definitions, identify the specific conflict and ask rather than choosing the scientific interpretation.
 If a revision requires a new scientific fact, separate it as an author decision instead of supplying the fact.
 If surrounding sections or evidence cannot be read, state the inspected scope and do not claim external consistency or scientific correctness has been verified.
@@ -72,14 +76,3 @@ Honor explicit alternatives for format or explanation language.
 Keep unresolved wording visible in either format, with its reason and the one outstanding question.
 
 Read [Comparison format](references/comparison.md) only when the user requests an original/revised comparison. Use it to show each change with its reason and verify both versions.
-
-## Decision examples
-
-These illustrate context-dependent choices, not mandatory rewrites of similar wording.
-
-- **Dependency:** If context states that mutual-information estimates are compared across estimation methods, revise “We discuss estimation method dependency on mutual information” to “We discuss how estimates of mutual information depend on the estimation method.” The clause identifies what depends on what; without that context, retain the ambiguous wording and ask which quantity depends on which.
-- **Error reference:** If the RMSE definition uses the derivative-limit value, “Method A has a smaller RMSE than method B” can become “Method A has a smaller RMSE relative to the derivative-limit value than method B.” If both finite-lag and derivative-limit references occur and the definition is unavailable, retain the original and ask which reference the RMSE uses.
-- **Stopping condition:** If the rule is explicitly $i_n = i_{n-1}$ for $n \geq 2$, clarify “Iteration terminates when the selected candidate repeats consecutively” as “Iteration terminates when the same candidate is selected in two consecutive iterations.” Without the rule or an equivalent definition, do not invent the number of iterations; ask how many consecutive selections trigger termination.
-- **Missing result:** If a result statement is requested but only “We conducted simulations to observe fluctuations” is supplied, preserve the aim rather than writing “Our simulations showed fluctuations.” Explain in Japanese that the latter asserts an outcome not supplied, and ask whether the simulations actually showed the fluctuations. For ordinary proofreading, retain a valid aim without requiring an outcome question. Continue any determinate language corrections elsewhere.
-- **Assumption and conclusion:** If context uniquely identifies “this assumption” as independence of the samples, clarify “These results challenge this assumption” as “These results challenge the assumption that the samples are independent.” This names the same proposition without changing what the results establish. If the referent is ambiguous or the conclusion switches to another assumption without a supplied inferential link, retain the affected original and ask which proposition is intended; do not replace the target merely to make the passage consistent.
-- **Quantity and role:** If context states that a difference between two estimates persists, clarify “The estimate persists” as “The difference between the estimates persists.” The predicate belongs to the difference, not either estimate itself. Without context identifying the persistent quantity, retain the affected wording and ask what persists rather than inferring a value, mechanism, or limiting result.
