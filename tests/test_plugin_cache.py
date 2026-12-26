@@ -57,6 +57,29 @@ class PluginCacheTests(unittest.TestCase):
         run.assert_not_called()
 
     @patch('dotfiles_installer.plugin_cache.subprocess.run')
+    def test_ambiguous_registration_does_not_select_an_install_source(self, run):
+        market = self.home / '.agents/plugins/marketplace.json'
+        data = json.loads(market.read_text())
+        data['plugins'].append({'name': 'ryo-workflows', 'source': {'source': 'local', 'path': './other'}})
+        market.write_text(json.dumps(data))
+        for dry_run in (True, False):
+            with self.subTest(dry_run=dry_run):
+                self.assertIn('skipped', refresh_workflows_cache(self.home, dry_run=dry_run))
+        run.assert_not_called()
+
+    @patch('dotfiles_installer.plugin_cache.subprocess.run')
+    def test_linked_cache_payload_cannot_verify_against_itself(self, run):
+        def linked_file(*args, **kwargs):
+            result = self.install(*args, **kwargs)
+            skill = 'skills/example/SKILL.md'
+            (self.cache / skill).unlink()
+            (self.cache / skill).symlink_to(self.source / skill)
+            return result
+        run.side_effect = linked_file
+        with self.assertRaisesRegex(ValueError, 'cache differs'):
+            refresh_workflows_cache(self.home, dry_run=False)
+
+    @patch('dotfiles_installer.plugin_cache.subprocess.run')
     def test_stale_or_extra_cache_file_is_reported(self, run):
         for error in ('stale', 'extra'):
             with self.subTest(error=error):
