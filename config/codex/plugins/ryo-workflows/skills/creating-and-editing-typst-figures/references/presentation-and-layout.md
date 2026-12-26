@@ -58,7 +58,9 @@ A connection or interpolation must not imply unsupported intermediate conditions
 For overlays or merged panels, reconcile every expected condition tuple, series, point, and interval endpoint against the inputs, including repeated displays.
 A total count alone can hide a missing condition offset by a duplicate.
 Check marker and error-bar collisions at unshifted positions for each condition in each panel and inset.
-Leave sparse groups unshifted and use the smallest horizontal separation that clears collisions while keeping each group identifiable as one condition.
+Leave sparse groups unshifted.
+At receiving size, use the smallest separation that makes the series distinguishable and keeps each condition visually grouped.
+If full separation would split a group, allow slight overlap only while the markers, intervals and differences needed for comparison remain readable.
 Keep series order consistent across a dense sweep.
 Move each point and its error bar together, storing the display offset separately from the original coordinate and applying it only once.
 
@@ -243,7 +245,7 @@ If the required comparison remains unreadable, keep the affected output incomple
 | Equivalent display quantity or axis scale | Confirmed formula/units and target scope; numerical correspondence of affected coordinates, error bounds, existing theory, ticks, limits, and annotations; unchanged other quantities; no double conversion |
 | Default emphasis | Stored key and expected multiplicity per series, panel, and inset; for new or redesigned sweeps, only matches filled across directions, all hollow if the known default is outside the sweep, no guessed emphasis if unknown; any fill key distinct from series samples |
 | Ranges, bands, or overlays | Numeric limits, spans and measured frame dimensions, required content/padding, band-to-interval correspondence and visibility, intended overlap order; comparable quantities/units/scales, distinguishable styles/widths/opacities, each expected condition tuple and series retains every point and error endpoint, with no missing/duplicate substitution |
-| Horizontal offsets | Unshifted values preserved, offsets applied once only where needed, each point and both endpoints aligned with the correct series and condition in each view |
+| Horizontal offsets | Unshifted values preserved, offsets applied once only where needed, each point and both endpoints aligned. At receiving size verify condition grouping and series identification in each view under [Appearance and Series](#appearance-and-series) |
 | Insets | Zoom bounds and tint match the marked region without hiding data; for extended y ranges, check the x interval separately from each off-scale point and its actual value and endpoints; distinct axes and caption ingredients for other quantities, necessary symbols and units retained |
 | Composition or standalone visibility | Requested arrangement and frame alignment, independent axis/legend information and caption ingredients, caller's paper/margins/body settings respected, fit and readability at intended size |
 | Selection or batch-export interface | Valid/invalid selectors under the existing contract, exact selector-condition-filename correspondence, unique filenames, preserved full output; for batch changes, every expected panel and relocation/from-outside invocation with spaced output paths |
