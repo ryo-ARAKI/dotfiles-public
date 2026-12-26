@@ -22,10 +22,8 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
   Use consistent notation throughout the report. Give the correspondence to the original papers’ symbols in footnotes at first use.
   Connect how a quantity is constructed to what it means physically or statistically.
 - For new writing, draft within the scope supported by the evidence and distinguish findings from interpretations and proposals.
-  When starting or resuming a new report or a new section or chapter that needs its own outline, follow [Staged Drafting](references/writing-and-tables.md#staged-drafting) for that material.
-  Start from the author's latest edits and confirmed decisions. By default, finish one applicable stage, present the editable Typst draft and checked candidate PDF, and wait for explicit approval before advancing.
-  Work through the outline, equations, figures and a separate review for redundancy, skipping inapplicable stages. Leave the argument in bullets for the author.
-  The author writes the body. Draft prose only for the material the author explicitly asks you to write.
+  When starting or resuming a report, section or chapter that needs its own outline, follow [Staged Drafting](references/writing-and-tables.md#staged-drafting) for the applicable stages, deliverables and approvals.
+  Leave body prose to the author unless explicitly asked to draft it.
 - A request for a specific task or an explicit combination of stages takes precedence over the default sequence. Stop at the requested boundary.
   Keep consultations in chat and handle ordinary revisions and proofreading directly.
   Approval to proceed does not authorize changes to existing scientific claims.
@@ -39,6 +37,11 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 - In review, leave sources and delivered outputs unchanged.
   Include purely stylistic differences as improvement suggestions even in an ordinary review. Separate them from scientific issues.
   Give the location, reason, evidence and suggested improvement for each finding. Omit categories with no findings.
+  When proposing a local revision to report prose, put only the pasteable replacement in a `typst` code block unless the author requests another format.
+  Preserve the latest manuscript's notation, labels, references, macros and comments.
+  Put the location, explanation and evidence outside the block.
+  If the proposal changes the claim, label it as awaiting author approval and explain the change before the block.
+  For discussion or findings alone, omit the excerpt.
 - Inherit the existing template and basic formatting. When the project provides `common/report.typ`, read it and reuse its helpers and libraries.
   Only for a new manuscript with no specified paper size, default to A4 portrait; margins, font sizes, figure counts, and page targets come from the document's requirements.
   Keep shared template settings at their source of truth; fitting content or stabilizing PDF bytes alone does not justify manuscript overrides of `set page/text/par/figure/document` or equivalent rules.
@@ -52,14 +55,15 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 
 | Work | Reference |
 | --- | --- |
-| Argument, evidence, conditions, or tables | [Writing and Tables](references/writing-and-tables.md) |
+| Argument, evidence, literature synthesis, conclusions, or outlook | [Questions, Answers, and Evidence](references/writing-and-tables.md#questions-answers-and-evidence) |
+| Conditions or tables | [Conditions and Tables](references/writing-and-tables.md#conditions-and-tables) |
 | A requested critical assessment or a disputed inference that could change the answer to the research question | [Review Scientific Claims](../review-scientific-claims/SKILL.md) |
-| Literature synthesis, conclusions, or outlook | [Questions, Answers, and Evidence](references/writing-and-tables.md#questions-answers-and-evidence) |
 | Theoretical derivations or differences between source conventions | [Theoretical Derivations and Source Conventions](references/writing-and-tables.md#theoretical-derivations-and-source-conventions) |
 | A nontrivial derivation or an independent check of an equation or its implementation | [Verify Mathematical Derivations](../verify-mathematical-derivations/SKILL.md) |
 | A requested accuracy assessment or a result whose unresolved precision affects the answer | [Validate Numerical Results](../validate-numerical-results/SKILL.md) |
 | Prose, equation formatting, notation, or reference spacing | [Prose and Notation](references/writing-and-tables.md#prose-and-notation) |
-| Figure selection, cited figures, display requirements, captions, placement, page breaks, or PDF validation | [Report Composition](references/report-composition.md) |
+| Figure selection, cited figures or display requirements | [Figure Selection and Display Requirements](references/report-composition.md#figure-selection-and-display-requirements) |
+| Captions, placement or page breaks | [Captions and Receiving Context](references/report-composition.md#captions-and-receiving-context) or [Page Composition](references/report-composition.md#page-composition) |
 
 Read the relevant sections and combine them when a change crosses these concerns.
 The composition reference explains cooperation with the numerical figure and schematic skills when a figure needs creating or changing, and with `export-editable-typst-figures` when portability is requested.
