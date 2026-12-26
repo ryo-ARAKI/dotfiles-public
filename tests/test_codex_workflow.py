@@ -111,15 +111,21 @@ class CodexFileSafetyTests(unittest.TestCase):
             plan = partial(planner, base_root=root / "base", private_root=None, home_root=root / "home")
             yield target, plan, root / "backup", old, new
 
-    def test_stale_plan_preserves_edits_without_creating_backup(self):
-        for target, plan, backup, _, _ in self.file_cases():
-            with self.subTest(file=target.name):
-                pending = plan()
-                target.write_bytes(b"Changed during confirmation\n")
-                with self.assertRaisesRegex(ValueError, "changed after planning"):
-                    apply_codex_file(pending, backup_root=backup, dry_run=False)
-                self.assertEqual(target.read_bytes(), b"Changed during confirmation\n")
-                self.assertFalse(backup.exists())
+    def test_stale_plan_preserves_content_and_permission_changes_without_backup(self):
+        for change in ("content", "mode"):
+            for target, plan, backup, old, _ in self.file_cases():
+                with self.subTest(file=target.name, change=change):
+                    pending = plan()
+                    if change == "mode":
+                        target.chmod(0o400)
+                    else:
+                        # Keep the edit valid as a TOML comment or Markdown heading.
+                        target.write_bytes(old + b"# Edited during confirmation\n")
+                    before = target.read_bytes(), target.stat().st_mode
+                    with self.assertRaisesRegex(ValueError, "changed after planning"):
+                        apply_codex_file(pending, backup_root=backup, dry_run=False)
+                    self.assertEqual((target.read_bytes(), target.stat().st_mode), before)
+                    self.assertFalse(backup.exists())
 
     def test_preview_apply_and_reapply_preserve_permissions_and_one_original_backup(self):
         for target, plan, backup, old, new in self.file_cases():
@@ -133,9 +139,9 @@ class CodexFileSafetyTests(unittest.TestCase):
                 self.assertEqual(target.stat().st_mode & 0o777, 0o600)
                 backups = [p for p in backup.rglob("*") if p.is_file()]
                 self.assertEqual(backups, [backup.joinpath(*target.parts[1:])])
-                self.assertEqual(backups[0].read_bytes(), old)
                 self.assertEqual(apply_codex_file(plan(), backup_root=backup, dry_run=False), "nochange")
                 self.assertEqual([p for p in backup.rglob("*") if p.is_file()], backups)
+                self.assertEqual(backups[0].read_bytes(), old)
 
     def test_atomic_replace_failure_preserves_original_and_removes_temporary_file(self):
         for target, plan, backup, old, _ in self.file_cases():
