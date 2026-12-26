@@ -4,10 +4,7 @@ import os
 import subprocess
 from pathlib import Path
 
-try:
-    import tomllib
-except ModuleNotFoundError:  # Python < 3.11 can still use unrelated installer paths.
-    tomllib = None
+from dotfiles_installer.toml_values import tomllib
 
 PLUGIN_NAME = "ryo-workflows"
 PLUGIN_TARGET = "~/plugins/ryo-workflows/"

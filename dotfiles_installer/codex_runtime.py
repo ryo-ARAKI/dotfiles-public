@@ -1,36 +1,37 @@
 from __future__ import annotations
 
-import json
 import os
+import re
 import tempfile
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 from dotfiles_installer.apply import backup_target, snapshot
-
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - fail closed on Python < 3.11
-    tomllib = None
+from dotfiles_installer.toml_values import quote, toml_value, tomllib
 
 
+# Whole named tables are retained. Other runtime-owned state is limited to
+# the typed leaves below and their parent tables. '*' masks a dynamic ID.
 _PRESERVE_TABLES = {"plugins", "mcp_servers", "marketplaces"}
-_PRESERVED_SCALAR_TYPES: dict[tuple[str, ...], type] = {
-    ("features", "hooks"): bool,
-    ("notice", "hide_rate_limit_model_nudge"): bool,
-    ("tui", "screen_reader_detection_done"): bool,
-    ("tui", "recap_2026_seen"): bool,
-    ("desktop", "followUpQueueMode"): str,
-    ("desktop", "migratedFollowUpQueueToSteer"): bool,
-    ("desktop", "conversationDetailMode"): str,
+_STATE_TYPES = {
+    ("features", "hooks"): (bool,),
+    ("hooks", "state", "*", "enabled"): (bool,),
+    ("hooks", "state", "*", "trusted_hash"): (str,),
+    ("projects", "*", "trust_level"): (str,),
+    ("notice", "hide_rate_limit_model_nudge"): (bool,),
+    ("notice", "model_migrations", "*"): (str,),
+    ("tui", "screen_reader_detection_done"): (bool,),
+    ("tui", "recap_2026_seen"): (bool,),
+    ("tui", "model_availability_nux", "*"): (bool, int),
+    ("desktop", "followUpQueueMode"): (str,),
+    ("desktop", "migratedFollowUpQueueToSteer"): (bool,),
+    ("desktop", "conversationDetailMode"): (str,),
 }
-_PRESERVE_MAPS = {
-    ("notice", "model_migrations"),
-    ("tui", "model_availability_nux"),
+_STATE_TABLES = {path[:i] for path in _STATE_TYPES for i in range(1, len(path))}
+_NAMED_ENTRIES = {(name,) for name in _PRESERVE_TABLES} | {
+    path[:path.index("*")] for path in _STATE_TYPES if "*" in path
 }
-_PRESERVE_PREFIXES = {("notice",), ("tui",), ("desktop",), ("projects",)}
-_HOOK_STATE_PREFIX = ("hooks", "state")
 # Remove retired defaults unless a managed source explicitly sets them.
 _RETIRED_MANAGED_SETTINGS = {("model_auto_compact_token_limit",)}
 
@@ -51,138 +52,78 @@ def _loads(text: str, *, what: str) -> dict[str, Any]:
     if tomllib is None:
         raise ValueError("Codex config retention requires Python 3.11 or newer (tomllib)")
     try:
-        value = tomllib.loads(text)
-    except Exception as exc:
+        return tomllib.loads(text)
+    except ValueError:
         # Parser exceptions can include source text; never echo config values.
         raise ValueError(f"Cannot safely parse {what}: invalid or duplicate TOML key") from None
-    if not isinstance(value, dict):
-        raise ValueError(f"Cannot safely parse {what}: expected a TOML table")
-    return value
 
 
-def _allowed_existing(path: tuple[str, ...]) -> bool:
-    if not path:
-        return False
-    if path in {("features",), ("hooks",), _HOOK_STATE_PREFIX}:
-        return True
-    if path[:2] == _HOOK_STATE_PREFIX:
-        return len(path) == 3 or (len(path) == 4 and path[3] in {"enabled", "trusted_hash"})
-    if path in _PRESERVE_PREFIXES:
-        return True
-    if path in _PRESERVE_MAPS:
-        return True
-    if len(path) == 2 and path[0] == "projects":
-        return True
-    if len(path) == 3 and path[0] == "projects" and path[2] == "trust_level":
-        return True
-    if len(path) == 1 and path[0] in _PRESERVE_TABLES:
-        return True
-    if path[0] in _PRESERVE_TABLES and len(path) >= 2:
-        return True
-    if path in _PRESERVED_SCALAR_TYPES:
-        return True
-    if len(path) >= 3 and path[:2] in _PRESERVE_MAPS:
-        return True
-    return False
-
-
-def _display_path(path: tuple[str, ...]) -> str:
-    parts = list(path)
-    if len(parts) >= 2 and parts[0] in _PRESERVE_TABLES | {"projects"}:
-        parts[1] = "*"
-    elif len(parts) >= 3 and (path[:2] in _PRESERVE_MAPS or path[:2] == _HOOK_STATE_PREFIX):
-        parts[2] = "*"
-    return ".".join(parts)
-
-
-def _validate_preserved_type(path: tuple[str, ...], value: Any) -> None:
-    expected = _PRESERVED_SCALAR_TYPES.get(path)
-    if path in {("features",), ("hooks",)} or (path[:2] == _HOOK_STATE_PREFIX and len(path) in {2, 3}):
-        expected = dict
-    elif len(path) == 4 and path[:2] == _HOOK_STATE_PREFIX:
-        expected = bool if path[3] == "enabled" else str
-    elif len(path) == 3 and path[0] == "projects" and path[2] == "trust_level":
-        expected = str
-    elif len(path) == 3 and path[:2] == ("notice", "model_migrations"):
-        expected = str
-    elif len(path) == 3 and path[:2] == ("tui", "model_availability_nux"):
-        if type(value) in {bool, int}:
+def _validate_state(path: tuple[str, ...], value: Any) -> None:
+    if path[0] in _PRESERVE_TABLES:
+        if len(path) > 2:
             return
-        expected = bool
-    if expected is not None and type(value) is not expected:
-        raise ValueError(f"Codex config type conflict at {_display_path(path)}")
+        expected = (dict,)
+    elif path in _STATE_TABLES:
+        expected = (dict,)
+    elif path in _STATE_TYPES:
+        expected = _STATE_TYPES[path]
+    else:
+        raise ValueError(f"Unclassified existing Codex setting: {'.'.join(path)}")
+    if type(value) not in expected:
+        raise ValueError(f"Codex config type conflict at {'.'.join(path)}")
 
 
-def _merge(managed: Any, existing: Any, path: tuple[str, ...], preserved: set[str]) -> Any:
-    if isinstance(managed, dict):
-        if existing is not None and not isinstance(existing, dict):
-            raise ValueError(f"Codex config type conflict at {_display_path(path)}")
-        old = existing if isinstance(existing, dict) else {}
-        result: dict[str, Any] = {}
-        for key in old:
-            child_path = (*path, key)
-            if key not in managed and child_path not in _RETIRED_MANAGED_SETTINGS and not _allowed_existing(child_path):
-                raise ValueError(f"Unclassified existing Codex setting: {_display_path(child_path)}")
-        for key, value in managed.items():
-            child_path = (*path, key)
-            result[key] = _merge(value, old.get(key), child_path, preserved) if key in old else value
-        for key, value in old.items():
-            if key not in managed:
-                child_path = (*path, key)
-                if child_path in _RETIRED_MANAGED_SETTINGS:
-                    continue
-                _validate_preserved_type(child_path, value)
-                if isinstance(value, dict):
-                    result[key] = _merge({}, value, child_path, preserved)
-                else:
-                    if not _allowed_existing(child_path):
-                        raise ValueError(f"Unclassified existing Codex setting: {_display_path(child_path)}")
-                    if len(child_path) == 1 and child_path[0] in _PRESERVE_TABLES | {"projects", "notice", "tui", "desktop"}:
-                        raise ValueError(f"Codex config type conflict at {_display_path(child_path)}")
-                    if (len(child_path) == 2 and child_path[0] in _PRESERVE_TABLES | {"projects"}) or child_path in _PRESERVE_MAPS:
-                        raise ValueError(f"Codex config type conflict at {_display_path(child_path)}")
-                    result[key] = value
-                    preserved.add(_display_path(child_path))
-        return result
-    if existing is not None and type(existing) is not type(managed):
-        raise ValueError(f"Codex config type conflict at {_display_path(path)}")
-    return managed
+def _merge(managed: dict, existing: dict, path: tuple[str, ...],
+           preserved: set[str], changed: set[str]) -> dict:
+    result = {}
+    for key, value in managed.items():
+        child = (*path, "*" if path in _NAMED_ENTRIES else key)
+        old = existing.get(key)
+        if key in existing and type(old) is not type(value):
+            raise ValueError(f"Codex config type conflict at {'.'.join(child)}")
+        if isinstance(value, dict):
+            result[key] = _merge(value, old or {}, child, preserved, changed)
+        else:
+            result[key] = value
+            if old != value:
+                changed.add(".".join(child))
+
+    for key, value in existing.items():
+        if key in managed:
+            continue
+        child = (*path, "*" if path in _NAMED_ENTRIES else key)
+        if child in _RETIRED_MANAGED_SETTINGS:
+            changed.add(".".join(child))
+            continue
+        _validate_state(child, value)
+        if isinstance(value, dict):
+            result[key] = _merge({}, value, child, preserved, changed)
+        else:
+            result[key] = value
+            preserved.add(".".join(child))
+    return result
 
 
 def _toml_key(key: str) -> str:
-    if key and all(char.isalnum() or char in "_-" for char in key) and not key[0].isdigit():
-        return key
-    return json.dumps(key, ensure_ascii=False)
-
-
-def _toml_value(value: Any) -> str:
-    if isinstance(value, str):
-        return json.dumps(value, ensure_ascii=False)
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, (int, float)):
-        return repr(value)
-    if isinstance(value, list):
-        return "[" + ", ".join(_toml_value(item) for item in value) + "]"
-    raise ValueError("Codex config contains a TOML value this runtime cannot safely serialize")
+    return key if re.fullmatch(r"[A-Za-z_-][A-Za-z0-9_-]*", key) else quote(key)
 
 
 def _dumps(data: dict[str, Any]) -> str:
     lines: list[str] = []
 
-    def emit(table: dict[str, Any], path: tuple[str, ...], *, header: bool) -> None:
-        if header:
-            if lines and lines[-1] != "":
+    def emit(table: dict[str, Any], path: tuple[str, ...]) -> None:
+        if path:
+            if lines:
                 lines.append("")
             lines.append("[" + ".".join(_toml_key(part) for part in path) + "]")
         for key, value in table.items():
             if not isinstance(value, dict):
-                lines.append(f"{_toml_key(key)} = {_toml_value(value)}")
+                lines.append(f"{_toml_key(key)} = {toml_value(value)}")
         for key, value in table.items():
             if isinstance(value, dict):
-                emit(value, (*path, key), header=True)
+                emit(value, (*path, key))
 
-    emit(data, (), header=False)
+    emit(data, ())
     return "\n".join(lines) + "\n"
 
 
@@ -214,28 +155,14 @@ def plan_codex_runtime(
     )
     existing = _loads(plan.snapshot.decode("utf-8"), what="existing config") if plan.snapshot is not None else {}
     preserved: set[str] = set()
-    merged = _merge(managed, existing, (), preserved)
-    merged_text = content if plan.snapshot is None or merged == managed else _dumps(merged)
-    _loads(merged_text, what="merged config")
     changed: set[str] = set()
-
-    def visit(managed_table: dict[str, Any], old_table: dict[str, Any], prefix: tuple[str, ...] = ()) -> None:
-        for key in old_table:
-            path = (*prefix, key)
-            if key not in managed_table and path in _RETIRED_MANAGED_SETTINGS:
-                changed.add(_display_path(path))
-        for key, value in managed_table.items():
-            path = (*prefix, key)
-            old_value = old_table.get(key, object())
-            if isinstance(value, dict):
-                visit(value, old_value if isinstance(old_value, dict) else {}, path)
-            elif old_value != value:
-                changed.add(_display_path(path))
-
-    visit(managed, existing)
+    merged = _merge(managed, existing, (), preserved, changed)
+    if merged != managed:
+        content = _dumps(merged)
+        _loads(content, what="merged config")
     return replace(
         plan,
-        content=merged_text,
+        content=content,
         preserved_keys=tuple(sorted(preserved)),
         changed_keys=tuple(sorted(changed)),
     )
