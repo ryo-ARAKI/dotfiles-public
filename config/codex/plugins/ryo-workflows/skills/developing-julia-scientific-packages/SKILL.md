@@ -43,16 +43,26 @@ Revisit dependent decisions and repeat invalidated checks and approvals. Retain 
    Organize features hierarchically and turn them into a README outline and documentation chapters.
 2. **Mathematical contract.** Define the problem, assumptions, validity conditions and inputs and outputs exchanged by features.
    Write display equations followed by bullets defining the variables and interpreting the equations.
-   Use consistent notation and map original symbols to package notation and code names.
+   Use consistent notation. Map original symbols to package notation, Julia names, array indices, units and stored keys where relevant.
+   Prefer Greek identifiers for corresponding mathematical symbols. Preserve public names and saved formats unless the user approves changing them. For example, map a stored `nu` to `ν` when reading it.
    Attribute original definitions and identify local modifications. Distinguish exact definitions from approximations and defer algorithm selection to 6.
 3. **Public API.** Start with Julia usage examples and derive public types and function signatures.
-   Document arguments, return values, preconditions, side effects and exceptions in docstrings.
+   Write multiline docstrings for public types and functions that can serve directly as documentation.
+   Include signatures, arguments, return values, preconditions, side effects and exceptions. Add short runnable examples and explain array axes, RNG use and restart state where relevant.
    Make mutation visible in examples and use Julia's `!` convention where appropriate.
 4. **Internal structure.** Assign responsibilities and dependencies across files, modules, types and functions.
    Specify data representation, multiple dispatch and internal interfaces. Write type definitions and function skeletons, leaving numerical behavior for 8.
    Follow Julia conventions and reuse existing implementations, standard libraries and current dependencies. Justify any new dependency or abstraction by a concrete need.
 5. **Development order.** Trace each use case through the equations, API and internal design.
    Resolve inconsistencies and set the scope and completion conditions for each feature in dependency order.
+
+## Julia files and documentation
+
+Apply these conventions as you write or change files, including tests, examples, validation and run scripts.
+
+- Give each Julia file a short `#= … =#` header explaining its role and key assumptions. A module docstring serves as its header.
+- Give internal functions multiline docstrings explaining their purpose and assumptions. Comment on non-obvious numerical choices and separate logical steps with blank lines.
+- In Japanese Markdown, omit extra spaces around inline math and integrate display equations into sentences.
 
 ## One feature at a time
 
@@ -69,7 +79,9 @@ Revisit dependent decisions and repeat invalidated checks and approvals. Retain 
    Add regression tests for discoveries, including after implementation. Never tune the reference or loosen thresholds to fit observed output.
    When performance matters, check type stability and measure allocations and execution time on representative inputs after warm-up.
 9. **Feature review.** Trace equations to code and tests in both directions, including assumptions, indexing, mutation and error paths.
-   Remove duplication and unnecessary abstractions, update examples, docstrings and explanations, and rerun affected checks.
+   Remove duplication and unnecessary abstractions. Update file headers, docstrings, explanations and examples as needed. Run the affected examples.
+   Format changed Julia code with the project's settings, defaulting to JuliaFormatter. Verify a second pass produces no diff and rerun affected checks.
+   Inspect rendered equations for broken subscripts, unsupported macros and raw markup on the target revision. Distinguish local previews from checks on the publishing platform (e.g. GitHub). Do not publish just to verify rendering.
    Show results against the feature's completion conditions and identify remaining issues.
 
 ## Package verification and final review
