@@ -1,6 +1,5 @@
 import importlib.util
 import json
-import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,18 +13,12 @@ def load_verifier():
     if spec is None or spec.loader is None:
         raise RuntimeError("could not load verifier module")
     module = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
     spec.loader.exec_module(module)
     return module
 
 
 class VerifierUnitTests(unittest.TestCase):
-    def setUp(self):
-        self.assertTrue(
-            SCRIPT.is_file(),
-            "verify_diff_pdf.py does not exist",
-        )
-        self.verifier = load_verifier()
+    verifier = load_verifier()
 
     def test_parse_pdfinfo_returns_positive_page_count(self):
         self.assertEqual(self.verifier.parse_pdfinfo("Title: x\nPages: 77\n"), 77)
@@ -41,9 +34,7 @@ class VerifierUnitTests(unittest.TestCase):
         self.assertEqual(self.verifier.inspection_pages(46), [1, 23, 46])
         self.assertEqual(self.verifier.inspection_pages(1), [1])
 
-
     def test_classify_log_separates_fatal_and_expected_duplicate_warnings(self):
-        self.assertTrue(hasattr(self.verifier, "classify_log"), "classify_log not implemented")
         text = (
             "! LaTeX Error: Broken.\n"
             "Package natbib Warning: Citation x multiply defined.\n"
@@ -54,7 +45,6 @@ class VerifierUnitTests(unittest.TestCase):
         self.assertEqual(len(warnings), 2)
 
     def test_classify_log_fails_unresolved_summaries_but_not_duplicate_summary(self):
-        self.assertTrue(hasattr(self.verifier, "classify_log"), "classify_log not implemented")
         errors, warnings = self.verifier.classify_log(
             "LaTeX Warning: There were undefined references.\n"
             "Package natbib Warning: There were multiply defined citations.\n"
@@ -92,11 +82,8 @@ class VerifierUnitTests(unittest.TestCase):
         self.assertEqual(len(warnings), 2)
 
 
-
 class VerifierCliTests(unittest.TestCase):
-    def setUp(self):
-        self.assertTrue(SCRIPT.is_file(), "verify_diff_pdf.py does not exist")
-        self.verifier = load_verifier()
+    verifier = load_verifier()
 
     @staticmethod
     def write_tool(directory: Path, name: str, body: str) -> None:
@@ -115,11 +102,12 @@ class VerifierCliTests(unittest.TestCase):
             directory,
             "pdftoppm",
             "import pathlib, sys\n"
-            "pathlib.Path(sys.argv[-1] + '.png').write_bytes(b'png')\n",
+            "first = sys.argv[sys.argv.index('-f') + 1]\n"
+            "last = sys.argv[sys.argv.index('-l') + 1]\n"
+            "pathlib.Path(sys.argv[-1] + '.png').write_text(f'{first}-{last}')\n",
         )
 
-    def test_cli_writes_success_report_and_three_images(self):
-        self.assertTrue(hasattr(self.verifier, "main"), "main not implemented")
+    def test_cli_renders_the_reported_first_middle_and_last_pages(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             tool_dir = root / "tools"
@@ -133,18 +121,18 @@ class VerifierCliTests(unittest.TestCase):
 
             exit_code = self.verifier.main(
                 ["--pdf", str(pdf), "--log", str(log), "--output-dir", str(output_dir)],
-                env={"PATH": f"{tool_dir}{os.pathsep}{os.environ['PATH']}"},
+                env={"PATH": str(tool_dir)},
             )
 
             self.assertEqual(exit_code, 0)
             report = json.loads((output_dir / "verification.json").read_text())
             self.assertEqual(report["page_count"], 7)
             self.assertEqual(report["inspection_pages"], [1, 4, 7])
-            self.assertEqual(len(report["rendered_images"]), 3)
+            self.assertEqual([Path(image).read_text() for image in report["rendered_images"]],
+                             ["1-1", "4-4", "7-7"])
             self.assertEqual(report["errors"], [])
 
     def test_cli_reports_missing_pdf(self):
-        self.assertTrue(hasattr(self.verifier, "main"), "main not implemented")
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             log = root / "candidate.log"
@@ -158,7 +146,6 @@ class VerifierCliTests(unittest.TestCase):
             self.assertTrue(any("PDF file not found" in item for item in report["errors"]))
 
     def test_cli_reports_missing_external_commands(self):
-        self.assertTrue(hasattr(self.verifier, "main"), "main not implemented")
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             pdf = root / "candidate.pdf"
@@ -175,7 +162,6 @@ class VerifierCliTests(unittest.TestCase):
             self.assertTrue(any("required command not found" in item for item in report["errors"]))
 
     def test_cli_reports_fatal_log(self):
-        self.assertTrue(hasattr(self.verifier, "main"), "main not implemented")
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             pdf = root / "candidate.pdf"
@@ -278,5 +264,7 @@ class VerifierCliTests(unittest.TestCase):
             report = json.loads((output / "verification.json").read_text())
             self.assertEqual(len(report["warnings"]), 2)
             self.assertEqual(report["errors"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
