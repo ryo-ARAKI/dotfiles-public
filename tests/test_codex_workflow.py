@@ -4,10 +4,12 @@ import subprocess
 import tempfile
 import tomllib
 import unittest
+from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 
 from dotfiles_installer.codex_agents import plan_codex_agents
+from dotfiles_installer.codex_config import plan_codex_config
 from dotfiles_installer.codex_runtime import apply_codex_file
 
 
@@ -92,46 +94,54 @@ class CodexWorkflowTests(unittest.TestCase):
             self.assertIn("Summary: applied=4 skipped=0 nochange=0", result.stdout)
 
 
-class CodexAgentsSafetyTests(unittest.TestCase):
-    def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
-        self.base = self.root / "base"
-        source = self.base / "config/codex/AGENTS.common.md"
-        source.parent.mkdir(parents=True)
-        source.write_text("Managed rules\n", encoding="utf-8")
-        self.home = self.root / "home"
-        self.target = self.home / ".codex/AGENTS.md"
-        self.target.parent.mkdir(parents=True)
-        self.target.write_text("Previous rules\n", encoding="utf-8")
-        self.target.chmod(0o600)
-        self.backup = self.root / "backup"
+class CodexFileSafetyTests(unittest.TestCase):
+    def file_cases(self):
+        for name, fragment, planner, old, new in (
+            ("AGENTS.md", "AGENTS.common.md", plan_codex_agents, b"Previous rules\n", b"Managed rules\n"),
+            ("config.toml", "config.public.toml", plan_codex_config, b'model = "old"\n', b'model = "new"\n'),
+        ):
+            root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+            source = root / "base/config/codex" / fragment
+            source.parent.mkdir(parents=True)
+            source.write_bytes(new)
+            target = root / "home/.codex" / name
+            target.parent.mkdir(parents=True)
+            target.write_bytes(old)
+            target.chmod(0o600)
+            plan = partial(planner, base_root=root / "base", private_root=None, home_root=root / "home")
+            yield target, plan, root / "backup", old, new
 
-    def plan(self):
-        return plan_codex_agents(None, base_root=self.base, home_root=self.home)
+    def test_stale_plan_preserves_edits_without_creating_backup(self):
+        for target, plan, backup, _, _ in self.file_cases():
+            with self.subTest(file=target.name):
+                pending = plan()
+                target.write_bytes(b"Changed during confirmation\n")
+                with self.assertRaisesRegex(ValueError, "changed after planning"):
+                    apply_codex_file(pending, backup_root=backup, dry_run=False)
+                self.assertEqual(target.read_bytes(), b"Changed during confirmation\n")
+                self.assertFalse(backup.exists())
 
-    def test_agents_reject_a_stale_plan_without_creating_backup(self):
-        plan = self.plan()
-        self.target.write_text("Changed during confirmation\n", encoding="utf-8")
-        with self.assertRaisesRegex(ValueError, "changed after planning"):
-            apply_codex_file(plan, backup_root=self.backup, dry_run=False)
-        self.assertEqual(self.target.read_text(), "Changed during confirmation\n")
-        self.assertFalse(self.backup.exists())
+    def test_preview_apply_and_reapply_preserve_permissions_and_one_original_backup(self):
+        for target, plan, backup, old, new in self.file_cases():
+            with self.subTest(file=target.name):
+                pending = plan()
+                self.assertEqual(apply_codex_file(pending, backup_root=backup, dry_run=True), "would_apply")
+                self.assertEqual(target.read_bytes(), old)
+                self.assertFalse(backup.exists())
+                self.assertEqual(apply_codex_file(pending, backup_root=backup, dry_run=False), "applied")
+                self.assertEqual(target.read_bytes(), new)
+                self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+                backups = [p for p in backup.rglob("*") if p.is_file()]
+                self.assertEqual(backups, [backup.joinpath(*target.parts[1:])])
+                self.assertEqual(backups[0].read_bytes(), old)
+                self.assertEqual(apply_codex_file(plan(), backup_root=backup, dry_run=False), "nochange")
+                self.assertEqual([p for p in backup.rglob("*") if p.is_file()], backups)
 
-    def test_agents_preserve_restrictive_mode_and_reapply_without_backup(self):
-        apply_codex_file(self.plan(), backup_root=self.backup, dry_run=False)
-        self.assertEqual(self.target.stat().st_mode & 0o777, 0o600)
-        backups = [p for p in self.backup.rglob("*") if p.is_file()]
-        self.assertEqual(len(backups), 1)
-        self.assertEqual(backups[0].read_text(), "Previous rules\n")
-        self.assertEqual(apply_codex_file(self.plan(), backup_root=self.backup, dry_run=False),
-                         "nochange")
-        self.assertEqual([p for p in self.backup.rglob("*") if p.is_file()], backups)
-
-    def test_agents_atomic_replace_failure_keeps_previous_target(self):
-        with patch("dotfiles_installer.codex_runtime.os.replace", side_effect=OSError("fixture")):
-            with self.assertRaises(OSError):
-                apply_codex_file(self.plan(), backup_root=self.backup, dry_run=False)
-        self.assertEqual(self.target.read_text(), "Previous rules\n")
-        self.assertEqual(list(self.target.parent.iterdir()), [self.target])
+    def test_atomic_replace_failure_preserves_original_and_removes_temporary_file(self):
+        for target, plan, backup, old, _ in self.file_cases():
+            with self.subTest(file=target.name):
+                with patch("dotfiles_installer.codex_runtime.os.replace", side_effect=OSError("fixture")):
+                    with self.assertRaises(OSError):
+                        apply_codex_file(plan(), backup_root=backup, dry_run=False)
+                self.assertEqual(target.read_bytes(), old)
+                self.assertEqual(list(target.parent.iterdir()), [target])

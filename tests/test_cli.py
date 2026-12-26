@@ -6,6 +6,10 @@ import unittest
 from pathlib import Path
 
 
+def read_toml(path: Path) -> dict:
+    return tomllib.loads(path.read_text(encoding="utf-8"))
+
+
 class InstallCliTests(unittest.TestCase):
     def test_install_generates_codex_config_from_public_and_private_fragments(self) -> None:
         repo_root = Path(__file__).resolve().parents[1]
@@ -122,28 +126,28 @@ class InstallCliTests(unittest.TestCase):
                 encoding="utf-8",
             )
             profile.chmod(0o600)
-            env = dict(os.environ)
-            env["HOME"] = str(home)
-            result = subprocess.run(
-                ["./install", "--yes", "--context", "local", "--only", "quick.config.toml"],
-                cwd=repo_root, env=env, capture_output=True, text=True, check=False,
-            )
-            self.assertEqual(result.returncode, 0, msg=result.stderr)
-            self.assertEqual(profile.stat().st_mode & 0o777, 0o600)
-            generated = tomllib.loads(profile.read_text(encoding="utf-8"))
-            self.assertEqual(generated["model"], "gpt-6.1-terra")
-            self.assertEqual(generated["notice"]["model_migrations"]["old-model"], "new-model")
-            self.assertIn("applied: base: config/codex/quick.config.toml", result.stdout)
-            self.assertNotIn("config.toml -> ~/.codex/config.toml", result.stdout)
-            backups = list((home / ".dotfiles-backup").rglob("quick.config.toml"))
-            self.assertEqual(len(backups), 1)
-            rerun = subprocess.run(
-                ["./install", "--yes", "--context", "local", "--only", "quick.config.toml"],
-                cwd=repo_root, env=env, capture_output=True, text=True, check=False,
-            )
-            self.assertEqual(rerun.returncode, 0, msg=rerun.stderr)
-            self.assertIn("nochange: base: config/codex/quick.config.toml", rerun.stdout)
-            self.assertEqual(len(list((home / ".dotfiles-backup").rglob("quick.config.toml"))), 1)
+            previous = profile.read_bytes()
+            base = codex_home / "config.toml"
+            untouched = b'model = "keep-this-model"\n'
+            base.write_bytes(untouched)
+            managed = read_toml(repo_root / "config/codex/quick.config.toml")
+
+            for status in ("applied", "nochange"):
+                with self.subTest(status=status):
+                    result = subprocess.run(
+                        ["./install", "--yes", "--context", "local", "--only", "quick.config.toml"],
+                        cwd=repo_root, env=dict(os.environ, HOME=str(home)), capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, 0, msg=result.stderr)
+                    self.assertIn(f"{status}: base: config/codex/quick.config.toml", result.stdout)
+                    self.assertEqual(base.read_bytes(), untouched)
+                    self.assertEqual(profile.stat().st_mode & 0o777, 0o600)
+                    self.assertEqual(read_toml(profile), managed | {
+                        "notice": {"model_migrations": {"old-model": "new-model"}},
+                    })
+                    backups = list((home / ".dotfiles-backup").rglob("quick.config.toml"))
+                    self.assertEqual([path.read_bytes() for path in backups], [previous])
+                    self.assertEqual({p for p in home.rglob("*") if p.is_file()}, {base, profile, *backups})
 
     def test_codex_profile_preflight_stops_before_generic_writes(self) -> None:
         repo_root = Path(__file__).resolve().parents[1]
@@ -216,113 +220,81 @@ class InstallCliTests(unittest.TestCase):
                 (repo_root / "config/codex/deep.config.toml").read_text(encoding="utf-8")
                 + '\n[projects."/tmp/synthetic-private-trust"]\ntrust_level = "trusted"\n', encoding="utf-8"
             )
-            homes = {}
-            for context in ("local", "remote"):
-                home = root / context
-                codex_home = home / ".codex"
-                codex_home.mkdir(parents=True)
-                homes[context] = home
-                (codex_home / "config.toml").write_text(
-                    'model = "gpt-6.1-sol"\nmodel_reasoning_effort = "xhigh"\nplan_mode_reasoning_effort = "max"\n'
-                    'service_tier = "default"\n'
-                    f'[mcp_servers.{context}-fixture]\ncommand = "fixture"\nenv = {{ TOKEN = "{context}-synthetic-secret" }}\n',
-                    encoding="utf-8",
-                )
-                (codex_home / "quick.config.toml").write_text(
-                    'model = "old-model"\n[notice.model_migrations]\n"old-model" = "new-model"\n',
-                    encoding="utf-8",
-                )
-                (codex_home / "deep.config.toml").write_text(
-                    'model = "gpt-6-astra"\nmodel_reasoning_effort = "high"\nplan_mode_reasoning_effort = "xhigh"\n'
-                    '[projects."/tmp/synthetic-target-trust"]\ntrust_level = "trusted"\n'
-                    '[plugins."synthetic-deep"]\nenabled = true\n',
-                    encoding="utf-8",
-                )
+            public = repo_root / "config/codex"
 
-            def invoke(context: str, *extra: str) -> subprocess.CompletedProcess[str]:
-                env = dict(os.environ, HOME=str(homes[context]))
+            def invoke(context, *args):
                 command = ["./install", "--context", context, "--private", str(private)]
                 if context == "remote":
                     command.extend(["--hosts", str(hosts), "--host-name", "synthetic-host"])
-                return subprocess.run(command + list(extra), cwd=repo_root, env=env, capture_output=True, text=True, check=False)
+                result = subprocess.run(
+                    [*command, *args], cwd=repo_root, env=dict(os.environ, HOME=str(root / context)),
+                    capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertNotIn("synthetic-secret", result.stdout + result.stderr)
+                return result.stdout
 
-            dry = invoke("local", "--dry-run", "--only", "quick.config.toml")
-            self.assertEqual(dry.returncode, 0, msg=dry.stderr)
-            self.assertNotIn("local-synthetic-secret", dry.stdout + dry.stderr)
-            local_config_before = (homes["local"] / ".codex/config.toml").read_text(encoding="utf-8")
-            self.assertEqual(invoke("local", "--yes").returncode, 0)
-            local = tomllib.loads((homes["local"] / ".codex/config.toml").read_text(encoding="utf-8"))
-            self.assertIn("local-fixture", local["mcp_servers"])
-            self.assertIn("local-fragment", local["mcp_servers"])
-            self.assertEqual(local["mcp_servers"]["local-fixture"]["env"]["TOKEN"], "local-synthetic-secret")
-            local_profile = tomllib.loads((homes["local"] / ".codex/quick.config.toml").read_text(encoding="utf-8"))
-            self.assertEqual(local_profile["developer_instructions"], "private selected")
-            self.assertEqual(local_profile["notice"]["model_migrations"]["old-model"], "new-model")
-            local_deep = tomllib.loads((homes["local"] / ".codex/deep.config.toml").read_text(encoding="utf-8"))
-            self.assertIn("/tmp/synthetic-private-trust", local_deep["projects"])
-            self.assertIn("/tmp/synthetic-target-trust", local_deep["projects"])
-            backup_root = homes["local"] / ".dotfiles-backup"
-            codex_backup_count = sum(1 for path in backup_root.rglob("*") if path.is_file() and path.name in {"config.toml", "quick.config.toml", "deep.config.toml"})
-            rerun = invoke("local", "--yes")
-            self.assertEqual(rerun.returncode, 0, msg=rerun.stderr)
-            self.assertIn("nochange: codex:", rerun.stdout)
-            self.assertIn("nochange: private: config/codex/deep-private.config.toml", rerun.stdout)
-            self.assertEqual(
-                sum(1 for path in backup_root.rglob("*") if path.is_file() and path.name in {"config.toml", "quick.config.toml", "deep.config.toml"}),
-                codex_backup_count,
-            )
-            remote_dry = invoke("remote", "--dry-run", "--only", "quick.config.toml")
-            self.assertEqual(remote_dry.returncode, 0, msg=remote_dry.stderr)
-            self.assertNotIn("remote-synthetic-secret", remote_dry.stdout + remote_dry.stderr)
-            self.assertEqual(invoke("remote", "--yes").returncode, 0)
-            remote = tomllib.loads((homes["remote"] / ".codex/config.toml").read_text(encoding="utf-8"))
-            self.assertIn("remote-fixture", remote["mcp_servers"])
-            self.assertNotIn("local-fragment", remote["mcp_servers"])
-            remote_profile = tomllib.loads((homes["remote"] / ".codex/quick.config.toml").read_text(encoding="utf-8"))
-            self.assertEqual(remote_profile["developer_instructions"], "host selected")
-            self.assertEqual(remote_profile["notice"]["model_migrations"]["old-model"], "new-model")
-            remote_deep = tomllib.loads((homes["remote"] / ".codex/deep.config.toml").read_text(encoding="utf-8"))
-            self.assertNotIn("/tmp/synthetic-private-trust", remote_deep.get("projects", {}))
-            self.assertIn("/tmp/synthetic-target-trust", remote_deep["projects"])
-            remote_backup_root = homes["remote"] / ".dotfiles-backup"
-            remote_codex_backup_count = sum(
-                1 for path in remote_backup_root.rglob("*")
-                if path.is_file() and path.name in {"config.toml", "quick.config.toml", "deep.config.toml"}
-            )
-            remote_rerun = invoke("remote", "--yes")
-            self.assertEqual(remote_rerun.returncode, 0, msg=remote_rerun.stderr)
-            self.assertIn("nochange: host: config/codex/quick-host.config.toml", remote_rerun.stdout)
-            self.assertIn("nochange: base: config/codex/deep.config.toml", remote_rerun.stdout)
-            self.assertEqual(
-                sum(
-                    1 for path in remote_backup_root.rglob("*")
-                    if path.is_file() and path.name in {"config.toml", "quick.config.toml", "deep.config.toml"}
-                ),
-                remote_codex_backup_count,
-            )
-            self.assertNotEqual((homes["local"] / ".codex/config.toml").read_text(encoding="utf-8"), local_config_before)
-            for context, standard, deep in (("local", local, local_deep), ("remote", remote, remote_deep)):
+            for context, quick_layer, quick_root, deep_layer, deep_source in (
+                ("local", "private", private, "private", private / "config/codex/deep-private.config.toml"),
+                ("remote", "host", hosts, "base", public / "deep.config.toml"),
+            ):
                 with self.subTest(context=context):
-                    codex_home = homes[context] / ".codex"
-                    reviewer = tomllib.loads((codex_home / "reviewer.config.toml").read_text(encoding="utf-8"))
-                    subagent = tomllib.loads((codex_home / "subagent.config.toml").read_text(encoding="utf-8"))
-                    for name, profile, effort in (
-                        ("default", standard, "medium"),
-                        ("deep", deep, "max"),
-                        ("reviewer", reviewer, "max"),
-                        ("subagent", subagent, "medium"),
-                    ):
-                        with self.subTest(profile=name):
-                            self.assertEqual(profile["model"], "gpt-6.3-astra")
-                            self.assertEqual(profile["model_reasoning_effort"], effort)
-                            self.assertEqual(profile["plan_mode_reasoning_effort"], effort)
-                            self.assertEqual(profile["service_tier"], "fast")
-                    self.assertEqual(standard["agents"]["default_subagent_model"], subagent["model"])
-                    self.assertEqual(standard["agents"]["default_subagent_reasoning_effort"], "medium")
-                    self.assertEqual(reviewer["default_permissions"], ":read-only")
+                    home = root / context
+                    codex_home = home / ".codex"
+                    codex_home.mkdir(parents=True)
+                    secret = f"{context}-synthetic-secret"
+                    (codex_home / "config.toml").write_text(
+                        'model = "old-standard"\nmodel_reasoning_effort = "xhigh"\n'
+                        'plan_mode_reasoning_effort = "max"\nservice_tier = "default"\n'
+                        f'[mcp_servers.{context}-fixture]\ncommand = "fixture"\nenv = {{ TOKEN = "{secret}" }}\n'
+                    )
+                    (codex_home / "quick.config.toml").write_text(
+                        'model = "old-model"\n[notice.model_migrations]\n"old-model" = "new-model"\n'
+                    )
+                    (codex_home / "deep.config.toml").write_text(
+                        'model = "old-deep"\nmodel_reasoning_effort = "high"\nplan_mode_reasoning_effort = "xhigh"\n'
+                        '[projects."/tmp/synthetic-target-trust"]\ntrust_level = "trusted"\n'
+                        '[plugins."synthetic-deep"]\nenabled = true\n'
+                    )
+                    previous = {p.name: p.read_bytes() for p in codex_home.iterdir()}
+                    quick_source = f"config/codex/quick-{quick_layer}.config.toml"
+                    preview = invoke(context, "--dry-run", "--only", "quick.config.toml")
+                    self.assertIn(f"would apply: {quick_layer}: {quick_source}", preview)
+                    self.assertEqual({p.name: p.read_bytes() for p in codex_home.iterdir()}, previous)
+                    self.assertFalse((home / ".dotfiles-backup").exists())
+
+                    invoke(context, "--yes")
+                    standard = read_toml(codex_home / "config.toml")
+                    quick = read_toml(codex_home / "quick.config.toml")
+                    deep = read_toml(codex_home / "deep.config.toml")
+                    for profile, source in ((standard, public / "config.public.toml"), (deep, deep_source)):
+                        managed = read_toml(source)
+                        for key in ("model", "model_reasoning_effort", "plan_mode_reasoning_effort", "service_tier"):
+                            self.assertEqual(profile[key], managed[key], f"{source.name}: {key}")
+                    for name in ("reviewer.config.toml", "subagent.config.toml"):
+                        self.assertEqual(read_toml(codex_home / name), read_toml(public / name))
+                    self.assertEqual(standard["agents"], read_toml(public / "config.public.toml")["agents"])
+                    self.assertEqual(standard["mcp_servers"][f"{context}-fixture"]["env"]["TOKEN"], secret)
+                    self.assertEqual("local-fragment" in standard["mcp_servers"], context == "local")
+                    self.assertEqual(quick, read_toml(quick_root / quick_source) | {
+                        "notice": {"model_migrations": {"old-model": "new-model"}},
+                    })
+                    self.assertEqual("/tmp/synthetic-private-trust" in deep["projects"], context == "local")
+                    self.assertIn("/tmp/synthetic-target-trust", deep["projects"])
                     self.assertTrue(deep["plugins"]["synthetic-deep"]["enabled"])
                     self.assertNotIn("synthetic-deep", standard.get("plugins", {}))
                     self.assertNotIn("mcp_servers", deep)
+
+                    backup_root = home / ".dotfiles-backup"
+                    backups = {p: p.read_bytes() for p in backup_root.rglob("*") if p.is_file()}
+                    self.assertCountEqual([(p.name, data) for p, data in backups.items()], previous.items())
+                    deployed = {p: p.read_bytes() for p in codex_home.glob("*.toml")}
+                    rerun = invoke(context, "--yes")
+                    self.assertIn("nochange: codex:", rerun)
+                    self.assertIn(f"nochange: {quick_layer}: {quick_source}", rerun)
+                    self.assertIn(f"nochange: {deep_layer}: config/codex/{deep_source.name}", rerun)
+                    self.assertEqual({p: p.read_bytes() for p in codex_home.glob("*.toml")}, deployed)
+                    self.assertEqual({p: p.read_bytes() for p in backup_root.rglob("*") if p.is_file()}, backups)
 
     def test_install_generates_codex_agents_from_common_and_local_fragments(self) -> None:
         repo_root = Path(__file__).resolve().parents[1]
