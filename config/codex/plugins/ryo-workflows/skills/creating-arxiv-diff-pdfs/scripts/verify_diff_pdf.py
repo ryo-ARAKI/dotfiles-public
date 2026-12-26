@@ -31,6 +31,9 @@ WARNING_LOG_PATTERNS = (
     r"multiply defined",
 )
 
+REFERENCE_WARNING = re.compile(r"^(?:LaTeX|Package natbib) Warning: (?:Citation|Reference) ")
+UNRESOLVED = re.compile(r"'(?: on page \S+)? undefined(?: on input line \d+)?\.$")
+
 
 def classify_log(text: str) -> tuple[list[str], list[str]]:
     lines = text.splitlines()
@@ -39,6 +42,19 @@ def classify_log(text: str) -> tuple[list[str], list[str]]:
         for line in lines
         if any(re.search(pattern, line) for pattern in FATAL_LOG_PATTERNS)
     ]
+    # TeX can wrap inside a key or even inside the word "undefined".
+    pending = ""
+    for line in lines:
+        if REFERENCE_WARNING.match(line):
+            pending = line
+        elif pending and line.strip() and "Warning:" not in line:
+            pending += line
+        else:
+            pending = ""
+        if pending.endswith(".") and UNRESOLVED.search(pending):
+            errors.append(pending)
+            pending = ""
+
     warnings = [
         line
         for line in lines
