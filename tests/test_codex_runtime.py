@@ -125,6 +125,42 @@ class CodexRuntimeTests(unittest.TestCase):
             self.assertEqual(result["tui"]["model_availability_nux"]["gpt-6-luna"], 42)
             self.assertIn("mcp_servers.*.command", " ".join(plan.preserved_keys))
 
+    def test_preserves_codex_ui_state_across_apply_and_recheck(self) -> None:
+        existing = (
+            '[tui]\nrecap_2026_seen = true\n'
+            '[desktop]\nmigratedFollowUpQueueToSteer = false\nconversationDetailMode = "STEPS_COMMANDS"\n'
+        )
+        managed = '[tui]\nnotifications = true\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "config.toml"
+            target.write_text(existing, encoding="utf-8")
+            plan = plan_codex_runtime(managed, target_path=target, source_label="x", target_label="target")
+            self.assertEqual(set(plan.preserved_keys), {
+                "tui.recap_2026_seen", "desktop.migratedFollowUpQueueToSteer", "desktop.conversationDetailMode",
+            })
+            self.assertEqual(apply_codex_file(plan, backup_root=root / "backup", dry_run=False), "applied")
+            expected = tomllib.loads(existing)
+            expected["tui"]["notifications"] = True
+            self.assertEqual(tomllib.loads(target.read_text(encoding="utf-8")), expected)
+            fresh = plan_codex_runtime(managed, target_path=target, source_label="x", target_label="target")
+            self.assertEqual(apply_codex_file(fresh, backup_root=root / "backup", dry_run=True), "nochange")
+
+    def test_rejects_invalid_types_and_unclassified_ui_settings(self) -> None:
+        for setting, error in (
+            ('tui.recap_2026_seen = 1', "type conflict"),
+            ('desktop.migratedFollowUpQueueToSteer = "true"', "type conflict"),
+            ('desktop.conversationDetailMode = false', "type conflict"),
+            ('desktop.conversationDetailMode = {}', "type conflict"),
+            ('tui.unknown = true', "Unclassified existing Codex setting"),
+            ('desktop.unknown = "value"', "Unclassified existing Codex setting"),
+        ):
+            with self.subTest(setting=setting), tempfile.TemporaryDirectory() as tmp:
+                target = Path(tmp) / "config.toml"
+                target.write_text(setting, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, error):
+                    plan_codex_runtime("", target_path=target, source_label="x", target_label="target")
+
     def test_unknown_setting_and_type_conflict_fail_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "config.toml"
