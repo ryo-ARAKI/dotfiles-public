@@ -35,17 +35,6 @@ class PluginCacheTests(unittest.TestCase):
         }), '')
 
     @patch('dotfiles_installer.plugin_cache.subprocess.run')
-    def test_refresh_replaces_stale_content_and_checks_installed_files(self, run):
-        self.cache.mkdir(parents=True)
-        run.side_effect = self.install
-        result = refresh_workflows_cache(self.home, dry_run=False)
-        self.assertIn('verified', result)
-        self.assertEqual(run.call_args.kwargs['env']['CODEX_HOME'], str(self.home / '.codex'))
-        self.assertEqual((self.cache / 'skills/example/SKILL.md').read_text(), 'new skill')
-        self.assertEqual(run.call_args.args[0],
-                         ['codex', 'plugin', 'add', 'ryo-workflows@ryo-private', '--json'])
-
-    @patch('dotfiles_installer.plugin_cache.subprocess.run')
     def test_dry_run_and_disabled_or_unregistered_plugin_do_not_install(self, run):
         self.assertIn('would refresh', refresh_workflows_cache(self.home, dry_run=True))
         (self.home / '.codex/config.toml').write_text(
@@ -95,12 +84,6 @@ class PluginCacheTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'cache differs'):
                     refresh_workflows_cache(self.home, dry_run=False)
 
-    @patch('dotfiles_installer.plugin_cache.subprocess.run')
-    def test_failed_command_is_reported(self, run):
-        run.side_effect = subprocess.CalledProcessError(1, ['codex'], stderr='install failed')
-        with self.assertRaises(subprocess.CalledProcessError):
-            refresh_workflows_cache(self.home, dry_run=False)
-
 
 class PluginCacheCliTests(unittest.TestCase):
     def test_help_works_without_tomllib(self):
@@ -127,25 +110,31 @@ class PluginCacheCliTests(unittest.TestCase):
 from pathlib import Path
 home = Path.home()
 with (home / 'calls').open('a') as stream:
-    stream.write(json.dumps(sys.argv[1:]) + '\\n')
-if (home / 'fail').exists():
-    sys.exit(7)
+    stream.write(json.dumps([sys.argv[1:], os.environ.get('CODEX_HOME')]) + '\\n')
 source = home / 'plugins/ryo-workflows'
 cache = home / '.codex/plugins/cache/ryo-private/ryo-workflows/v1'
 shutil.copytree(source, cache, dirs_exist_ok=True)
 print(json.dumps({'pluginId': 'ryo-workflows@ryo-private', 'installedPath': str(cache)}))
+# Leave valid JSON and matching files so only the exit status signals failure.
+if (home / 'fail').exists():
+    sys.exit(7)
 ''')
         binary.chmod(0o755)
-        env = dict(os.environ, HOME=str(self.home), PATH=str(binary.parent) + os.pathsep + os.environ['PATH'])
+        env = dict(os.environ, HOME=str(self.home), CODEX_HOME=str(self.home / 'other'),
+                   PATH=str(binary.parent) + os.pathsep + os.environ['PATH'])
 
         def install(*args):
             return subprocess.run([sys.executable, str(repo / 'install'), '--yes', *args],
                                   cwd=repo, env=env, capture_output=True, text=True)
 
+        def calls():
+            return [json.loads(line) for line in (self.home / 'calls').read_text().splitlines()]
+
+        expected = [['plugin', 'add', 'ryo-workflows@ryo-private', '--json'], str(self.home / '.codex')]
         result = install('--context', 'local', '--only', 'plugins/ryo-workflows/')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('plugin cache verified', result.stdout)
-        calls = (self.home / 'calls').read_text()
+        self.assertEqual(calls(), [expected])
         for args in (
             ('--context', 'local', '--only', 'plugins/ryo-workflows/', '--dry-run'),
             ('--context', 'remote', '--only', 'plugins/ryo-workflows/'),
@@ -154,11 +143,13 @@ print(json.dumps({'pluginId': 'ryo-workflows@ryo-private', 'installedPath': str(
             with self.subTest(args=args):
                 result = install(*args)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertEqual((self.home / 'calls').read_text(), calls)
+                self.assertEqual(calls(), [expected])
         (self.home / 'fail').touch()
         result = install('--context', 'local', '--only', 'plugins/ryo-workflows/')
+        self.assertEqual(calls(), [expected, expected])
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('Plugin cache refresh failed', result.stderr)
+        self.assertNotIn('plugin cache verified', result.stdout)
         self.assertTrue((self.source / 'skills/extrip-to-ics/SKILL.md').is_file())
 
 
