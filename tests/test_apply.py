@@ -6,7 +6,7 @@ from importlib import util
 from pathlib import Path
 from unittest.mock import patch
 
-from dotfiles_installer.apply import apply_entry, plan_entry
+from dotfiles_installer.apply import plan_entry
 from dotfiles_installer.manifest import ManifestEntry
 
 
@@ -50,7 +50,7 @@ class ApplyEntryTests(unittest.TestCase):
                 self.assertEqual(target.read_bytes(), b"private content")
                 self.assertEqual(target.stat().st_mode & 0o077, 0)
 
-    def test_apply_entry_creates_backup_and_writes_target(self) -> None:
+    def test_apply_backs_up_original_and_stops_on_backup_collision(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "repo" / "home" / ".bashrc"
@@ -62,16 +62,16 @@ class ApplyEntryTests(unittest.TestCase):
             target.write_text("old\n", encoding="utf-8")
 
             entry = ManifestEntry("base", "home/.bashrc", str(target), "0644", "always")
-            backup_path = apply_entry(entry, repo_root=source.parents[1], backup_root=backup_root)
+            backup_path = plan_entry(entry, root / "repo").apply(backup_root)
 
-            self.assertTrue(backup_path.exists())
+            self.assertEqual(backup_path.relative_to(backup_root).parts, target.parts[1:])
             self.assertEqual(backup_path.read_text(encoding="utf-8"), "old\n")
             self.assertEqual(target.read_text(encoding="utf-8"), "new\n")
             self.assertEqual(target.stat().st_mode & 0o777, 0o644)
 
             source.write_text("next\n")
             with self.assertRaises(FileExistsError):
-                apply_entry(entry, repo_root=source.parents[1], backup_root=backup_root)
+                plan_entry(entry, root / "repo").apply(backup_root)
             self.assertEqual(backup_path.read_text(), "old\n")
             self.assertEqual(target.read_text(), "new\n")
 

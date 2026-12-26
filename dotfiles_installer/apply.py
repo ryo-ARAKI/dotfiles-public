@@ -79,7 +79,3 @@ def plan_entry(entry: ManifestEntry, repo_root: Path, *, content: bytes | None =
             times = info.st_atime_ns, info.st_mtime_ns
     target = Path(entry.target).expanduser()
     return EntryPlan(entry, target, times, content, *snapshot(target), fragment)
-
-
-def apply_entry(entry: ManifestEntry, repo_root: Path, backup_root: Path, *, content: bytes | None = None) -> Path:
-    return plan_entry(entry, repo_root, content=content).apply(backup_root)
