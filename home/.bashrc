@@ -5,7 +5,8 @@ case $- in
       *) return ;;
 esac
 
-if [ -f "$HOME/.shell_env" ]; then
+# The managed login profile has already initialized NVM and local settings.
+if [ -z "${_dotfiles_from_profile-}" ] && [ -f "$HOME/.shell_env" ]; then
     . "$HOME/.shell_env"
 fi
 

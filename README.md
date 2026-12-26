@@ -184,6 +184,10 @@ That makes it possible to keep separate local and remote bash entry points:
 - local: `home/.bashrc -> ~/.bashrc`
 - remote: `home/.bashrc_remote -> ~/.bashrc`
 
+The login profile loads `~/.shell_env` before sourcing the selected Bash entry point.
+Local interactive Bash also loads it when started independently, so either route initializes NVM and `~/.local_env` once before handing off to fish.
+The remote entry point keeps its separate Node/Codex lookup for non-interactive SSH commands.
+
 ### Host Detection
 
 Host overlay loading is opt-in and only happens when `--hosts` is provided.
