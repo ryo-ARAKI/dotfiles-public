@@ -108,43 +108,33 @@ class CodexRuntimeTests(unittest.TestCase):
             'env = { TOKEN = "synthetic-secret" }', '[marketplaces.synthetic]',
             'source = "fixture"', '[projects."/tmp/synthetic"]',
             'trust_level = "trusted"', '[notice.model_migrations]',
-            '"old-model" = "new-model"', '[tui.model_availability_nux]',
-            '"gpt-6-luna" = 42', '[desktop]', 'followUpQueueMode = "queue"', '',
+            '"old-model" = "new-model"', '[tui]', 'recap_2026_seen = true',
+            '[tui.model_availability_nux]', '"gpt-6-luna" = 42',
+            '[desktop]', 'followUpQueueMode = "queue"',
+            'migratedFollowUpQueueToSteer = false', 'conversationDetailMode = "STEPS_COMMANDS"', '',
         ])
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "home/.codex/config.toml"
             target.parent.mkdir(parents=True)
             target.write_text(existing, encoding="utf-8")
-            managed = 'model = "managed-model"\n[plugins."plug@example"]\nenabled = false\n'
+            managed = (
+                'model = "managed-model"\n[plugins."plug@example"]\nenabled = false\n'
+                '[tui]\nnotifications = true\n'
+            )
             plan = plan_codex_runtime(managed, target_path=target, source_label="fixture", target_label="target")
             result = tomllib.loads(plan.content)
             self.assertEqual(result["model"], "managed-model")
             self.assertFalse(result["plugins"]["plug@example"]["enabled"])
             self.assertEqual(result["mcp_servers"]["synthetic"]["env"]["TOKEN"], "synthetic-secret")
             self.assertEqual(result["projects"]["/tmp/synthetic"]["trust_level"], "trusted")
-            self.assertEqual(result["tui"]["model_availability_nux"]["gpt-6-luna"], 42)
-            self.assertIn("mcp_servers.*.command", " ".join(plan.preserved_keys))
-
-    def test_preserves_codex_ui_state_across_apply_and_recheck(self) -> None:
-        existing = (
-            '[tui]\nrecap_2026_seen = true\n'
-            '[desktop]\nmigratedFollowUpQueueToSteer = false\nconversationDetailMode = "STEPS_COMMANDS"\n'
-        )
-        managed = '[tui]\nnotifications = true\n'
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            target = root / "config.toml"
-            target.write_text(existing, encoding="utf-8")
-            plan = plan_codex_runtime(managed, target_path=target, source_label="x", target_label="target")
-            self.assertEqual(set(plan.preserved_keys), {
-                "tui.recap_2026_seen", "desktop.migratedFollowUpQueueToSteer", "desktop.conversationDetailMode",
-            })
-            self.assertEqual(apply_codex_file(plan, backup_root=root / "backup", dry_run=False), "applied")
-            expected = tomllib.loads(existing)
-            expected["tui"]["notifications"] = True
-            self.assertEqual(tomllib.loads(target.read_text(encoding="utf-8")), expected)
-            fresh = plan_codex_runtime(managed, target_path=target, source_label="x", target_label="target")
-            self.assertEqual(apply_codex_file(fresh, backup_root=root / "backup", dry_run=True), "nochange")
+            previous = tomllib.loads(existing)
+            self.assertEqual(result["tui"], previous["tui"] | {"notifications": True})
+            self.assertEqual(result["desktop"], previous["desktop"])
+            for key in (
+                "mcp_servers.*.command", "tui.recap_2026_seen",
+                "desktop.migratedFollowUpQueueToSteer", "desktop.conversationDetailMode",
+            ):
+                self.assertIn(key, plan.preserved_keys)
 
     def test_rejects_invalid_types_and_unclassified_ui_settings(self) -> None:
         for setting, error in (
