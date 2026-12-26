@@ -15,9 +15,11 @@ The implementation uses the Python standard library; TOML validation/retention r
 | `*.config.toml` | Separate named profiles; a private/host manifest may replace a profile's complete source. The reviewer role points to the same reviewer file. |
 | `AGENTS.common.md` and private `AGENTS.local.extra.md` | Shared working agreements plus local-only guidance; consumed by `codex_agents.py`. An older private common file remains a supported complete override. |
 | `references/*.md` | On-demand model selection, worktree/Git, and execution diagnostics; ordinary manifest payloads in both contexts. |
-| `codex_runtime.py` | Validate/merge TOML with allowlisted same-target state; snapshot any generated Codex file; back up and replace it safely. |
+| `codex_runtime.py` | Merge managed TOML with allowlisted same-target state and report changed and retained keys. Replace generated Codex files atomically. |
 | `install` | Select sources, preflight selected files, confirm changes, apply them in order, and report status/errors. |
-| `apply.py`, `settings_fragments.py`, `reporting.py` | Ordinary manifest copying, optional editor/prompt fragment composition, and text/status presentation. |
+| `apply.py`, `reporting.py` | Shared snapshots and backups, ordinary file writes, and previews and summaries. |
+| `settings_fragments.py`, `toml_values.py` | Compose optional editor and prompt fragments. Starship and Codex share TOML value encoding and keep their own merge rules. |
+| `plugin_cache.py`, `check_workflows.py` | Share local registration and payload verification. The comparison command only reads files. |
 | `rules/default.rules`, `plugins/ryo-workflows/`, handoff template | Read-command approval rules, reusable domain workflows, and session handoff guidance; installed as manifest payloads. Vendor caches remain upstream-owned. |
 | `../fish/functions/codex.fish` | Forward arguments unchanged to the Codex CLI. |
 | [95-codex-dgx.fish](../fish/conf.d/95-codex-dgx.fish) | Local-only SSH tunnel and model launchers for Spark inference with a local workspace. |
@@ -30,16 +32,18 @@ flowchart TD
     E[Existing same-target runtime state] --> T
     T --> S[CodexFilePlan with target snapshot]
     A[Common + optional local AGENTS text] --> S
-    S --> C[Preview and confirmation]
-    C --> W[Recheck, backup, atomic replacement]
-    W --> D[Target .codex files]
-    M --> O[Ordinary files: preview and apply_entry]
+    M --> O[EntryPlan with ordinary or composed bytes and target snapshot]
+    S --> C[Ordered preview and confirmation]
+    O --> C
+    C --> W[Recheck target and back up existing file]
+    W --> D[Atomic replacement for generated Codex files]
+    W --> I[In-place write or mode change for ordinary files]
 ```
 
 Config fragments concatenate; duplicate TOML keys are errors, not overrides.
 Manifest precedence selects complete files, while runtime retention merges only state owned by the deployed target.
 These are different contracts and must stay distinct.
-All selected Codex plans are built before any file is written, including ordinary files.
+All selected plans are built before the first write.
 Application order is ordinary payloads, base config, selected profiles, then AGENTS.
 
 ## Local Codex with DGX Spark
@@ -152,5 +156,6 @@ rollback. Inspect target files, summaries, and available backups when recovering
 Edit the public/private/host source that owns the behavior, then use the installer's dry-run and existing authorization workflow described in the [repository README](../../README.md#daily-workflow).
 Run `python3 -m unittest discover -s tests -v` from the repository root.
 With `DOTFILES_PRIVATE_ROOT` and `DOTFILES_HOSTS_ROOT` set to existing companion checkouts, the optional real-manifest integration case also runs read-only.
-Use an isolated HOME for actual apply/reapply tests; inspect real targets through dry-run until deployment is explicitly requested.
+Use an isolated HOME with the public base or test fixtures for apply/reapply tests.
+Absolute paths in companion manifests are unaffected by HOME. Inspect real targets through dry-run until deployment is explicitly requested.
 Configuration parsing and fixture tests do not establish live Codex service/account availability or successful remote deployment.
