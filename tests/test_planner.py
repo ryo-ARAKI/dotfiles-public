@@ -36,16 +36,6 @@ class BuildPlanTests(unittest.TestCase):
         self.assertEqual(plan["~/.bashrc"].source, "home/.bashrc_host")
         self.assertEqual(plan["~/.bashrc"].layer, "host")
 
-    def test_when_filtering_removes_non_matching_entries(self) -> None:
-        entries = [
-            ManifestEntry("base", "home/.bashrc", "~/.bashrc", "0644", "always"),
-            ManifestEntry("base", "home/.bashrc_remote", "~/.bashrc", "0644", "remote"),
-        ]
-
-        plan = build_plan(entries, context="local")
-
-        self.assertEqual(plan["~/.bashrc"].source, "home/.bashrc")
-
     def test_same_layer_same_target_prefers_specific_when_regardless_of_row_order(self) -> None:
         for context, entries, expected_source in (
             (

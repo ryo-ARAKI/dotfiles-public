@@ -4,7 +4,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from dotfiles_installer.apply import apply_entry
+from dotfiles_installer.apply import plan_entry
 from dotfiles_installer.manifest import load_manifest
 from markdown_links import assert_markdown_links
 
@@ -56,11 +56,7 @@ class PluginDistributionTests(unittest.TestCase):
                 if entry.when not in {"local", "always"}:
                     continue
                 target = deployed / entry.target.removeprefix(PLUGIN_TARGET)
-                apply_entry(
-                    replace(entry, target=str(target)),
-                    repo_root=ROOT,
-                    backup_root=root / "backups",
-                )
+                plan_entry(replace(entry, target=str(target)), ROOT).apply(root / "backups")
                 self.assertEqual(target.read_bytes(), (ROOT / entry.source).read_bytes())
                 self.assertEqual(target.stat().st_mode & 0o777, 0o644)
 
