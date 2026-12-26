@@ -464,7 +464,7 @@ The private StreamController launcher supplies those choices.
 
 ### Add a new public file
 
-1. decide whether the file belongs in `home/` or `config/`
+1. choose `home/`, `config/`, or `bin/` for the managed source
 2. add the file to this repository
 3. add one row to `manifest/base.tsv`
 4. choose the correct `when` value
@@ -490,15 +490,6 @@ If a file should no longer be public:
 
 ## Public vs Private vs Host-Specific
 
-Use this rule of thumb:
-
-- `dotfiles-public`
-  Settings that are safe to publish and broadly reusable
-- `dotfiles-private`
-  Non-public values and settings that identify personal paths, projects, or connections
-- `dotfiles-hosts`
-  Overrides that should apply only to one named host
-
 Examples of things that belong in `dotfiles-private`:
 
 - Codex trust decisions for personal project paths and local plugin registration
@@ -511,7 +502,7 @@ and reusable scripts can be public when their contents are safe to publish.
 The `local`/`remote` manifest condition selects an execution context independently of visibility.
 Host OS security profiles and machine-specific setup remain separate from the shared home settings.
 
-Examples of things that may eventually belong in `dotfiles-hosts`:
+Examples of host-specific settings:
 
 - hostname-specific environment variables
 - GPU or CUDA toolchain setup that differs by machine
@@ -519,22 +510,14 @@ Examples of things that may eventually belong in `dotfiles-hosts`:
 
 ## Remote Hosts
 
-The current operational target set is:
-
-- `h200`
-- `Reshiram`
-- `Zekrom`
-
-Today, these hosts share the same base and private layers by default.
-Host-specific manifests in `dotfiles-hosts` are opt-in and are only loaded when `--hosts` is provided.
-
-For now, the recommended remote workflow is:
+Use the selected `dotfiles-hosts/manifest/` directory to identify available host names.
+Host-specific manifests are opt-in. An empty manifest keeps the selected base and private layers unchanged.
 
 1. log into the remote machine
 2. clone or update `dotfiles-public` under `~/github/dotfiles-public`
 3. clone or update `dotfiles-private` under `~/github/dotfiles-private`
-4. clone or update `dotfiles-hosts` under `~/github/dotfiles-hosts`
-5. run:
+4. for host overrides, clone or update `dotfiles-hosts` under `~/github/dotfiles-hosts`
+5. check the host name and selected paths, then apply the authorized changes
 
 ```bash
 ./install --dry-run --context remote \
@@ -549,7 +532,8 @@ For now, the recommended remote workflow is:
 
 ## Verification
 
-The current test suite is plain `unittest`:
+Run the standard-library test suite from the selected public checkout.
+Set `DOTFILES_PRIVATE_ROOT` and `DOTFILES_HOSTS_ROOT` to the companion checkouts to include the read-only DGX overlay test.
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -574,9 +558,3 @@ Useful spot checks:
 
 - The installer keeps selected file contents in memory for the run. It is intended for small configuration files.
 - Ordinary files are updated in place. Generated Codex files use atomic replacement. There is no multi-file transaction.
-
-## Related Repositories
-
-- `dotfiles-public`: public base layer
-- `dotfiles-private`: private overlay
-- `dotfiles-hosts`: host-specific overlay stubs
