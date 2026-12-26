@@ -197,16 +197,9 @@ embedded in generated `~/.codex/config.toml`, matching Codex `--profile`
 behavior in current releases.
 
 The fish wrapper forwards model and profile arguments unchanged.
-It no longer selects the legacy `ollama-launch` profile for `gpt-oss:120b`.
-Use an explicitly managed local profile, including when overriding its model:
-
-```fish
-codex --profile ollama-coding -m gpt-oss:120b
-```
-
-The local profile must set `approvals_reviewer = "user"`.
-Raw `--oss` launches continue to inherit the base automatic reviewer;
-removing legacy profile selection does not change that approval setting.
+For [DGX Spark inference with a local workspace](config/codex/README.md#local-codex-with-dgx-spark), use `codex-muse` or `codex-flint`.
+Both launchers set `approvals_reviewer = "user"` for the session.
+Raw `--oss` launches inherit the base automatic reviewer unless a profile or override changes it.
 
 Model/profile roles, effort selection, launch examples, and deployed-profile
 checks are maintained in
