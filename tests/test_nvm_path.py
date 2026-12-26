@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -10,6 +11,35 @@ BASE_PATH = "/usr/bin:/bin"
 
 
 class NvmPathTests(unittest.TestCase):
+    def test_local_bash_initializes_once_before_handing_off_to_fish(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            for name in (".profile", ".bashrc", ".shell_env"):
+                shutil.copy2(ROOT / "home" / name, home / name)
+            (home / ".nvm").mkdir()
+            (home / ".nvm/nvm.sh").write_text("echo nvm\n")
+            (home / ".local_env").write_text("echo local\n")
+            (home / "bin").mkdir()
+            fish = home / "bin/fish"
+            fish.write_text('#!/bin/sh\necho fish\necho "$PATH"\n')
+            fish.chmod(0o755)
+            for entry, flags, expected in (
+                (".profile", "-ic", ["nvm", "local", "fish"]),
+                (".bashrc", "-ic", ["nvm", "local", "fish"]),
+                (".profile", "-c", ["nvm", "local"]),
+                (".bashrc", "-c", []),
+            ):
+                with self.subTest(entry=entry, flags=flags):
+                    result = subprocess.run(
+                        ["bash", "--noprofile", "--norc", flags, f'. "$HOME/{entry}"'],
+                        env={"HOME": tmp, "PATH": BASE_PATH}, capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    lines = result.stdout.splitlines()
+                    if "fish" in expected:
+                        self.assertEqual(lines.pop().split(":").count(str(home / "bin")), 1)
+                    self.assertEqual(lines, expected)
+
     def run_shell(self, shell, home, command='printf "%s" "$PATH"', *,
                   path=BASE_PATH, reload=False):
         source = ROOT / ("home/.bashrc_remote" if shell == "bash" else
