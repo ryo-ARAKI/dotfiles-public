@@ -55,7 +55,8 @@ Use for new reports, authorized revisions, or requested reviews; ordinary proofr
 
 | Work | Reference |
 | --- | --- |
-| Argument, evidence, literature synthesis, conclusions, or outlook | [Questions, Answers, and Evidence](references/writing-and-tables.md#questions-answers-and-evidence) |
+| Framing the question, interpreting evidence, literature synthesis, conclusions, or outlook | [Questions, Answers, and Evidence](references/writing-and-tables.md#questions-answers-and-evidence) |
+| Selecting material for the body or appendix, or reviewing cuts | [Current User Edits and Material Selection](references/writing-and-tables.md#current-user-edits-and-material-selection) |
 | Conditions or tables | [Conditions and Tables](references/writing-and-tables.md#conditions-and-tables) |
 | A requested critical assessment or a disputed inference that could change the answer to the research question | [Review Scientific Claims](../review-scientific-claims/SKILL.md) |
 | Theoretical derivations or differences between source conventions | [Theoretical Derivations and Source Conventions](references/writing-and-tables.md#theoretical-derivations-and-source-conventions) |

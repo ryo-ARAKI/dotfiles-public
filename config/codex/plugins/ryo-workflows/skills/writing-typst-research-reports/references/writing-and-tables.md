@@ -51,7 +51,11 @@ If the next authorized step is unclear and the choice affects the result, ask on
 
 For a follow-up, read the preceding report's questions, established findings, unresolved issues, quantities and notation, and level of explanation, then identify the answer added here.
 Inherit that context subject to the current request, the author's latest edits, and authoritative definitions.
+For a qualitative question, introduce the phenomenon through what changes, what stays fixed and what readers should look for.
+Reserve exact parameter choices for the methods unless they define the question.
+In a replication, distinguish what the cited study reports from what the present calculation can test.
 Map each research question to the relevant established finding, additional result, conditional answer, and supporting figure or table.
+Treat a diagnostic as a supporting step when it only helps answer an existing question.
 Open each research theme with a concise statement of purpose or a question.
 Use direct questions to mark turns in the argument.
 Within a theme, a statement of what a figure compares suffices to introduce it.
@@ -72,6 +76,9 @@ Compare like quantities and identify changes in method, reference, sampling, or 
 Keep endpoint and zero-boundary decisions consistent with the supplied scientific contract rather than importing a rule from another experiment.
 
 Carry the body's distinctions between observation, interpretation, and hypothesis into the conclusion.
+Check whether the conclusion silently turns a trend over the tested range into an invariance or a limit.
+For example, “終時刻の標準偏差はどのリンク数でも同程度であった．” leaves room for differences in distribution shape.
+A finite width across the sampled cases, convergence to a distribution of finite width, and universality of that limit each require distinct evidence.
 State supported associations directly and qualify hypotheses.
 Claim causation only when the evidence establishes it.
 Name the conditions and exceptions that change the answer and say what remains unresolved.
@@ -121,7 +128,13 @@ Distinguish a low-error region or minimum among measured discrete settings from 
 ### Current User Edits and Material Selection
 
 Use the latest user-edited text and request as the baseline for argument and tone.
-Identify what each section, table, or figure contributes to a question and retain evidence needed for the comparison.
+For each candidate section, equation, table or panel, ask what readers would lose if it were omitted.
+Keep material that establishes an answer, explains an observation, rules out an alternative or qualifies a conclusion.
+For example, a comparison of distribution shapes can show what similar standard deviations conceal.
+A detailed decomposition that no interpretation uses may be a candidate for omission even when it adds new results.
+Use an appendix for supporting checks readers need to assess or reproduce the result.
+If a check changes the main answer, state its consequence beside the affected claim even when the procedure belongs in the appendix.
+When proposing a cut, trace its effects on the introduction, definitions, references and conclusion.
 Keep revised definitions and respect deliberate cuts, including commented-out material. An older plan alone is no reason to restore them.
 If a necessary reversal falls outside the author's instructions or prior approval, explain why and show the proposed change for agreement. Continue independent work within scope.
 Distinguish omission from the manuscript, removal from Git tracking, and deletion of files; each has a different effect and authority requirement.
