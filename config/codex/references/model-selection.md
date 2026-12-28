@@ -19,26 +19,27 @@ guidance for allowances and credits, and API prices for API billing.
 | Selection | Model | Normal / planning effort | Remaining work |
 | --- | --- | --- | --- |
 | `default` (no `--profile`) | `gpt-6.3-astra` | medium / medium | Everyday investigation, writing, visual inspection, computer use, implementation, and verification |
-| `quick` | `gpt-6.1-terra` | medium / medium | Short checks, routine edits, and readily verifiable results |
-| Explicit Astra 6.3 overrides | `gpt-6.3-astra` | high or xhigh, selected for each mode | Complex investigation, conflicting specifications, or preserving scientific meaning |
-| `deep` | `gpt-6.3-astra` | max / max | Difficult judgment, competing hypotheses, design tradeoffs, or numerical validity |
+| `quick` | `gpt-6.3-astra` | low / low | Routine checks, PR preparation, or implementing an approved plan with clear verification and few open decisions |
+| Explicit high override | `gpt-6.3-astra` | high in the selected modes | Interpreting specifications, tracing effects on existing contracts, or preserving scientific meaning in edits |
+| `deep` | `gpt-6.3-astra` | xhigh / xhigh | Complex design tradeoffs, difficult diagnosis, or evaluating competing hypotheses |
+| Explicit max override | `gpt-6.3-astra` | max in the selected modes | Especially difficult, consequential judgments such as nontrivial derivations or numerical validity |
 | `reviewer` role/profile | `gpt-6.3-astra` | max / max | Independent read-only review of requirements, diffs, and evidence |
 | `subagent` profile | `gpt-6.3-astra` | medium / medium | Bounded delegated work within granted authority |
 | General spawned defaults | `gpt-6.3-astra` | medium normal | Verify planning effort and speed in the launch environment |
 
 The `[agents]` defaults set the general spawned model and normal effort.
 A named role can supply its own settings. Check effective values separately
-from the standalone `subagent` profile. Sol remains available by explicit model
+from the standalone `subagent` profile. Terra and Sol remain available by explicit model
 selection where supported. The task-specific Astra restrictions in the Working
 Agreements apply to generations before GPT-6.3.
 
 Select each effort by error impact, remaining judgment, verifiability, and
-rework cost. Consider high or xhigh when interpreting competing specifications,
-when investigation repeats without narrowing hypotheses, or when changes could
-affect surrounding contracts or scientific meaning. State the reason for any
-recommended model or effort switch during a task.
+rework cost. Once design decisions are settled, consider lowering effort for
+implementation and verification. If repeated investigation fails to narrow
+the hypotheses, reassess the remaining uncertainty and raise effort as needed.
+State the reason for any recommended model or effort switch during a task.
 
-Choose max immediately when the task already requires difficult judgment.
+Choose max immediately when the task meets the max criteria above.
 Gather missing evidence first. Permission, network, or runner failures
 alone do not justify a different model or higher effort. Neither routine editing
 volume nor entering a planning phase justifies max or Ultra. Actual quality,
@@ -48,7 +49,8 @@ latency, and allowance consumption depend on the task.
 
 Ultra reasoning can delegate automatically. Explain which parts are independent
 and why parallel work helps. Require explicit delegation approval for that task.
-Use max for tightly coupled problems. Ultrafast is a separate speed tier.
+For tightly coupled work, use the effort criteria above and keep the work
+in one session. Ultrafast is a separate speed tier.
 
 Consider Persistent mode when repeated testing, diagnosis, and revision could
 improve the outcome over an ordinary run. Propose a measurable check and stop
@@ -97,10 +99,14 @@ Run these examples from the intended checkout after checking deployed settings
 and authorization. Use `-C` to select a different working directory if needed.
 
 ```fish
-# Complex investigation with both efforts explicit.
+# Approved implementation with clear checks.
+codex --profile quick
+# Contract impact analysis with both efforts explicit.
 codex -m gpt-6.3-astra -c 'model_reasoning_effort="high"' -c 'plan_mode_reasoning_effort="high"'
-# Difficult investigation with both efforts set to max by the profile.
+# Difficult investigation with both efforts set to xhigh by the profile.
 codex --profile deep
+# Nontrivial derivation with both efforts explicit.
+codex -m gpt-6.3-astra -c 'model_reasoning_effort="max"' -c 'plan_mode_reasoning_effort="max"'
 # Independent review. Verify read-only permissions before providing the task.
 codex --profile reviewer
 ```

@@ -48,8 +48,8 @@ class CodexConfigTests(unittest.TestCase):
 
         for name, profile, model, effort in (
             ("default", standard, "gpt-6.3-astra", "medium"),
-            ("quick", quick, "gpt-6.1-terra", "medium"),
-            ("deep", deep, "gpt-6.3-astra", "max"),
+            ("quick", quick, "gpt-6.3-astra", "low"),
+            ("deep", deep, "gpt-6.3-astra", "xhigh"),
             ("subagent", subagent, "gpt-6.3-astra", "medium"),
             ("reviewer", reviewer, "gpt-6.3-astra", "max"),
         ):
