@@ -48,9 +48,12 @@ Application order is ordinary payloads, base config, selected profiles, then AGE
 
 ## Local Codex with DGX Spark
 
-Run these commands in the local project directory with OpenSSH, Linux `ss`, `curl`, `jq`, and Codex CLI available.
+Run these commands in the local project directory with OpenSSH, Linux `ss`, `flock`, GNU coreutils, Python 3, `curl`, `jq`, and Codex CLI available.
 Keep the destination, identity, and `LocalForward 11434 127.0.0.1:11434` for `spark-ollama-codex` in the local SSH config.
-Reserve `~/.ssh/codex-dgx-local.sock` for these functions.
+Reserve `$XDG_RUNTIME_DIR/codex-dgx-local.sock` and its `.lock` file for these functions.
+If the variable is empty or unset, fish uses `/run/user/(id -u)`.
+The runtime directory must be an absolute path to a private directory owned by the current user (mode 0700).
+When upgrading with a running tunnel at `~/.ssh/codex-dgx-local.sock`, finish active sessions and run `dgx-disconnect` in the old shell before switching to a new shell.
 
 ```fish
 dgx-connect
@@ -64,7 +67,12 @@ dgx-disconnect
 
 The launchers and `dgx-models` open the tunnel as needed and check the SSH master against the listener PID.
 If port 11434 is occupied, check `ss -ltnp 'sport = :11434'` and close a manual forward from its original terminal before retrying.
-Keep the tunnel open until all local sessions exit, then use `dgx-disconnect` to stop that master.
+Concurrent launches serialize tunnel setup.
+On the next launch or `dgx-connect`, a free port and a refused connection to the same user-owned Unix socket allow automatic removal and reconnection.
+An unrecognized listener, symlink or regular file at the socket path stops setup.
+An Ollama timeout leaves the SSH master running.
+After VPN recovery, retry `dgx-connect` once the previous master exits.
+Use `dgx-disconnect` for an optional manual shutdown after all local sessions exit.
 Only `dgx-status` uses the regular `dgx` alias to run remote diagnostics.
 
 The launchers check the exact installed tag before starting Codex with workspace writes and on-request human review.

@@ -1,7 +1,47 @@
 # The local SSH config owns the destination and LocalForward.
-function __dgx_master_pid
-    test -L "$HOME/.ssh/codex-dgx-local.sock"; and return 1
-    set -l check (command ssh -S "$HOME/.ssh/codex-dgx-local.sock" -O check spark-ollama-codex 2>&1)
+function __dgx_socket
+    set -l dir "$XDG_RUNTIME_DIR"
+    set -l uid (id -u)
+    or return 1
+    test -n "$dir"; or set dir /run/user/$uid
+    if not string match -q '/*' -- "$dir"
+        echo "ランタイムディレクトリには絶対パスが必要です: $dir" >&2
+        return 1
+    end
+    set -l mode (command stat -c '%u:%a' -- "$dir")
+    if not test -d "$dir"; or test -L "$dir"; or test "$mode" != "$uid:700"
+        echo "安全なランタイムディレクトリを確認できません: $dir" >&2
+        return 1
+    end
+    set -l sock "$dir/codex-dgx-local.sock"
+    if test -e "$sock"; and not test -S "$sock" -a -O "$sock"; or test -L "$sock"
+        echo "専用ソケットの種類または所有者を確認できません: $sock" >&2
+        return 1
+    end
+    echo "$sock"
+end
+
+function __dgx_locked --argument-names action
+    set -l sock (__dgx_socket)
+    or return 1
+    if test -e "$sock.lock"; and not test -f "$sock.lock"; or test -L "$sock.lock"
+        echo "ロックファイルを確認できません: $sock.lock" >&2
+        return 1
+    end
+    # Pass the same runtime directory even when the caller set a fish-local variable.
+    set -lx XDG_RUNTIME_DIR (path dirname "$sock")
+    # Close the lock descriptor before SSH forks its long-lived master.
+    command flock --close --timeout 15 --conflict-exit-code 75 "$sock.lock" (status fish-path) --no-config -c \
+        'source "$argv[1]"; and set sock (__dgx_socket); and $argv[2] "$sock"' (status filename) "$action"
+    set -l rc $status
+    if test $rc -eq 75
+        echo '別の端末で SSH 接続を処理中です。しばらく待って再試行してください。' >&2
+    end
+    return $rc
+end
+
+function __dgx_master_pid --argument-names sock
+    set -l check (command timeout 5 ssh -S "$sock" -O check spark-ollama-codex 2>&1)
     or return 1
     test (count $check) -gt 0; or return 1
     string match -rg '^Master running \(pid=([0-9]+)\)' -- $check
@@ -17,7 +57,8 @@ end
 
 function __dgx_verify_forward
     # A live master alone does not establish who owns the IPv4 listener.
-    set -l pid (__dgx_master_pid)
+    set -l sock (__dgx_socket)
+    and set -l pid (__dgx_master_pid "$sock")
     and set -l listeners (__dgx_listeners)
     and test (count $listeners) -eq 1
     and string match -qr -- " 127\.0\.0\.1:11434[[:space:]].*pid=$pid," "$listeners"
@@ -37,9 +78,28 @@ function __dgx_api --argument-names endpoint filter
     end
 end
 
-function dgx-connect
-    if not __dgx_master_pid >/dev/null
-        set -l sock "$HOME/.ssh/codex-dgx-local.sock"
+function __dgx_remove_stale --argument-names sock
+    # Only ECONNREFUSED proves there is no listener. Never parse localized SSH errors.
+    command python3 -I -c '
+import os, socket, stat, sys
+path = sys.argv[1]
+before = os.lstat(path)
+if not stat.S_ISSOCK(before.st_mode) or before.st_uid != os.getuid():
+    sys.exit(1)
+with socket.socket(socket.AF_UNIX) as probe:
+    probe.settimeout(1)
+    try:
+        probe.connect(path)
+    except ConnectionRefusedError:
+        if os.path.samestat(before, os.lstat(path)):
+            os.unlink(path)
+            sys.exit(0)
+sys.exit(1)
+' "$sock"
+end
+
+function __dgx_connect --argument-names sock
+    if not __dgx_master_pid "$sock" >/dev/null
         set -l listeners (__dgx_listeners)
         or return 1
         if test (count $listeners) -gt 0
@@ -47,8 +107,10 @@ function dgx-connect
             return 1
         end
         if test -e "$sock"; or test -L "$sock"
-            echo "専用ソケットを確認できません。SSH の状態と $sock を確認してください。" >&2
-            return 1
+            if not __dgx_remove_stale "$sock"
+                echo "専用ソケットの状態を判定できません: $sock" >&2
+                return 1
+            end
         end
         command ssh -4 -fNM -S "$sock" -o ExitOnForwardFailure=yes -o ConnectTimeout=10 spark-ollama-codex
         or begin
@@ -58,18 +120,26 @@ function dgx-connect
         end
     end
     __dgx_verify_forward
-    or return 1
+end
+
+function dgx-connect
+    __dgx_locked __dgx_connect
+    or return $status
     __dgx_api version '
         if .version | type == "string" and test("^[0-9]+[.][0-9]+[.][0-9]+")
         then "Ollama " + .version else error("invalid version") end'
 end
 
-function dgx-disconnect
-    if not __dgx_master_pid >/dev/null
+function __dgx_disconnect --argument-names sock
+    if not __dgx_master_pid "$sock" >/dev/null
         echo '専用の SSH 接続が見つかりません。' >&2
         return 1
     end
-    command ssh -S "$HOME/.ssh/codex-dgx-local.sock" -O exit spark-ollama-codex
+    command timeout 5 ssh -S "$sock" -O exit spark-ollama-codex
+end
+
+function dgx-disconnect
+    __dgx_locked __dgx_disconnect
 end
 
 function dgx-models

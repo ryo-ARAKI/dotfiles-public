@@ -1,7 +1,9 @@
 import json
+import socket
 import subprocess
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 
@@ -26,7 +28,7 @@ if name == "ssh":
     if args[0] == "dgx":
         sys.exit(17)
     assert args[-1] == "spark-ollama-codex"
-    assert args[args.index("-S")+1] == str(state.parent / ".ssh/codex-dgx-local.sock")
+    assert args[args.index("-S")+1] == str(state.parent / "codex-dgx-local.sock")
     if "-O" in args:
         if not state.exists():
             sys.exit(255)
@@ -77,7 +79,7 @@ class DgxLocalTests(unittest.TestCase):
             stub.write_text(STUB)
             stub.chmod(0o755)
         self.env = dict(
-            HOME=str(self.home), PATH=f"{self.home}:/usr/bin:/bin",
+            HOME=str(self.home), XDG_RUNTIME_DIR=str(self.home), PATH=f"{self.home}:/usr/bin:/bin",
             CODEX_OSS_BASE_URL="http://wrong.invalid/v1", CODEX_OSS_PORT="11436",
             NO_PROXY="example.org", VERSION='{"version":"0.40.26"}',
             TAGS=json.dumps({"models": [{"name": tag} for tag in (MUSE, FLINT, "embeddinggemma-2:740m")]}),
@@ -160,14 +162,60 @@ class DgxLocalTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(f"~/.config/fish/conf.d/{LAUNCHER.name}" in result.stdout, context == "local")
 
-    def test_stale_socket_is_preserved(self):
-        sock = self.home / ".ssh/codex-dgx-local.sock"
+    def test_stale_socket_is_recovered_once_under_contention(self):
+        sock = self.home / "codex-dgx-local.sock"
+        with socket.socket(socket.AF_UNIX) as stale:
+            stale.bind(str(sock))
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            results = list(pool.map(self.fish, ["dgx-connect"] * 3))
+        for result in results:
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(sock.exists())  # The stub records its master in a separate file.
+        self.assertEqual(sum("-fNM" in args for args in self.calls("ssh")), 1)
+
+    def test_live_unrecognized_socket_is_preserved(self):
+        sock = self.home / "codex-dgx-local.sock"
+        with socket.socket(socket.AF_UNIX) as live:
+            live.bind(str(sock))
+            live.listen()
+            result = self.fish("dgx-connect")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertTrue(sock.is_socket())
+            self.assertTrue(all("check" in a for a in self.calls("ssh")))
+
+    def test_unsafe_runtime_and_symlink_are_rejected(self):
+        self.cwd.chmod(0o755)
+        self.assertNotEqual(self.fish("dgx-connect", XDG_RUNTIME_DIR=str(self.cwd)).returncode, 0)
+        sock = self.home / "codex-dgx-local.sock"
+        sock.symlink_to(self.home / "missing")
+        self.assertNotEqual(self.fish("dgx-connect").returncode, 0)
+        self.assertTrue(sock.is_symlink())
+        self.assertFalse((self.home / "calls").exists())
+
+    def test_api_failure_leaves_existing_master_running(self):
+        self.reset_tunnel_and_calls(connected=True)
+        result = self.fish("dgx-connect", CURL_FAIL="version")
+        self.assertEqual(result.returncode, 28)
+        self.assertTrue((self.home / "master").exists())
+        self.assertTrue(all("check" in a for a in self.calls("ssh")))
+
+    def test_regular_file_is_preserved(self):
+        sock = self.home / "codex-dgx-local.sock"
         sock.touch()
         result = self.fish("codex-muse")
         self.assertNotEqual(result.returncode, 0)
         self.assertTrue(sock.exists())
+        self.assertFalse((self.home / "calls").exists())
+
+    def test_occupied_port_blocks_stale_cleanup(self):
+        sock = self.home / "codex-dgx-local.sock"
+        with socket.socket(socket.AF_UNIX) as stale:
+            stale.bind(str(sock))
+        result = self.fish("dgx-connect", OWNER="84123")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("11434", result.stderr)
+        self.assertTrue(sock.is_socket())
         self.assertTrue(all("check" in a for a in self.calls("ssh")))
-        self.assertFalse(self.calls("curl") or self.calls("codex"))
 
     def test_models_disconnect_and_reconnect(self):
         result = self.fish("dgx-models")
