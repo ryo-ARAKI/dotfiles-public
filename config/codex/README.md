@@ -58,6 +58,9 @@ When upgrading with a running tunnel at `~/.ssh/codex-dgx-local.sock`, finish ac
 
 ### Model selection
 
+Run `codex-muse --help` or `codex-muse -h` to see the launcher options without connecting to the DGX.
+Use `codex --help` for Codex CLI options.
+
 | Local command | Inference on the DGX |
 |---|---|
 | `codex-muse` | Ollama `muse-glimmer-1.5:30b` (INT4), high |

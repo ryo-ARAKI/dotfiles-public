@@ -354,11 +354,28 @@ function __dgx_codex --argument-names mode tag effort
 end
 
 function codex-muse
+    set -l usage 'codex-muse [--bf16 | --nvfp4] [--xhigh] [CODEX_ARGS...] [--] [PROMPT]'
     set -l effort high
     set -l mode int4
     set -l tag muse-glimmer-1.5:30b
     while set -q argv[1]
         switch "$argv[1]"
+            case -h --help
+                printf '%s\n' "$usage" '' \
+                    'Run Codex locally with Muse Glimmer 1.5 on DGX Spark.' \
+                    'The default is INT4 via Ollama with high reasoning effort.' '' \
+                    '  --bf16      Use BF16 via Ollama.' \
+                    '  --nvfp4     Use NVFP4 via vLLM with DFlash-2. Startup can take minutes.' \
+                    '  --xhigh     Set reasoning effort to xhigh for any Muse model.' \
+                    '  --          Pass a prompt that starts with a dash.' \
+                    '  -h, --help  Show this help without connecting to the DGX.' '' \
+                    'Place Muse options before Codex arguments. Run codex --help for CLI options.' '' \
+                    Examples \
+                    '  codex-muse --nvfp4 --xhigh "Explain the changes"' \
+                    '  codex-muse -- "--help should list all options"' '' \
+                    'Before switching between BF16 and NVFP4, close all sessions using the' \
+                    'current model, then run dgx-muse-stop --bf16 or dgx-muse-stop --nvfp4.'
+                return 0
             case --xhigh
                 if test "$effort" = high
                     set effort xhigh
@@ -376,7 +393,7 @@ function codex-muse
             case '*'
                 break
         end
-        echo 'codex-muse [--bf16 | --nvfp4] [--xhigh] [--] ...' >&2
+        echo "$usage" >&2
         return 2
     end
     __dgx_codex "$mode" "$tag" "$effort" $argv

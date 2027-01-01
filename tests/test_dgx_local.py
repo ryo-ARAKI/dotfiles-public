@@ -173,11 +173,24 @@ class DgxLocalTests(unittest.TestCase):
             self.assertEqual(args[-3:], ["--no-alt-screen", "a b *", ""])
         self.assertEqual(self.tunnel_starts(), 1)
 
-    def test_muse_xhigh_and_literal_options(self):
-        result = self.fish("codex-muse --xhigh -- '--profile=deep'")
-        args = self.assert_launch(result, MUSE, "xhigh")
-        self.assertNotIn("--xhigh", args)
-        self.assertEqual(args[-2:], ["--", "--profile=deep"])
+    def test_muse_help_is_local(self):
+        for flags in ("--help", "--nvfp4 --xhigh -h"):
+            with self.subTest(flags=flags):
+                self.reset_tunnel_and_calls()
+                result = self.fish("codex-muse " + flags)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertFalse((self.home / "calls").exists())
+                for option in ("codex-muse", "INT4", "--bf16", "--nvfp4", "--xhigh"):
+                    self.assertIn(option, result.stdout)
+
+    def test_muse_xhigh_forwards_codex_arguments(self):
+        for tail in (["--", "--profile=deep"], ["--", "--help"], ["exec", "--help"]):
+            with self.subTest(tail=tail):
+                self.reset_tunnel_and_calls()
+                result = self.fish("codex-muse --xhigh " + " ".join(tail))
+                args = self.assert_launch(result, MUSE, "xhigh")
+                self.assertNotIn("--xhigh", args)
+                self.assertEqual(args[-2:], tail)
 
     def test_conflicting_overrides_stop_before_connection(self):
         for command, cases in (
