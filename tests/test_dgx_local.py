@@ -2,6 +2,7 @@ import json
 import socket
 import subprocess
 import tempfile
+import tomllib
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -93,7 +94,8 @@ elif name == "codex":
     if env.get("BREAK_LEASE"):
         time.sleep(20)
     if "glimmer" in args:
-        assert not set(env).intersection({"CODEX_OSS_BASE_URL", "CODEX_OSS_PORT", "OLLAMA_HOST", "OPENAI_API_KEY", "CODEX_API_KEY"})
+        leaked = env.keys() & {"CODEX_OSS_BASE_URL", "CODEX_OSS_PORT", "OLLAMA_HOST", "OPENAI_API_KEY", "CODEX_API_KEY"}
+        assert not leaked, leaked
     print(json.dumps([os.getcwd(), env.get("CODEX_OSS_BASE_URL"), env.get("NO_PROXY"), args]))
     sys.exit(int(env.get("CODEX_RC", "23")))
 '''
@@ -128,49 +130,79 @@ class DgxLocalTests(unittest.TestCase):
         lines = (self.home / "calls").read_text().splitlines()
         return [args for tool, *args in map(json.loads, lines) if tool == name]
 
-    def reset_tunnel_and_calls(self, *, connected=False):
-        master = self.home / "master"
-        if connected:
-            master.touch()
+    def tunnel_starts(self):
+        return sum("-fNM" in args for args in self.calls("ssh"))
+
+    def reset_tunnel_and_calls(self, *, master=None):
+        for name in ("master", "nv-master", "launched", "released", "calls"):
+            (self.home / name).unlink(missing_ok=True)
+        if master:
+            (self.home / master).touch()
+
+    def assert_launch(self, result, tag, effort):
+        self.assertEqual(result.returncode, 23, result.stderr)
+        cwd, url, no_proxy, args = json.loads(result.stdout)
+        self.assertEqual(cwd, str(self.cwd))
+        self.assertIn("127.0.0.1", no_proxy.split(","))
+        pairs = list(zip(args, args[1:]))
+        self.assertIn(("--sandbox", "workspace-write"), pairs)
+        self.assertIn(("--ask-for-approval", "on-request"), pairs)
+        self.assertNotIn("--profile", args)
+        config = tomllib.loads("\n".join(value for flag, value in pairs if flag == "-c"))
+        self.assertEqual(config["approvals_reviewer"], "user")
+        self.assertEqual(config.get("model_reasoning_effort"), effort)
+        if tag == "glimmer":
+            self.assertEqual([v for k, v in pairs if k == "-m"], [tag])
+            self.assertIsNone(url)
+            self.assertNotIn("--oss", args)
+            self.assertFalse(self.calls("curl"))
+            self.assertEqual(config["model_provider"], "dgx_muse")
+            provider = config["model_providers"]["dgx_muse"]
+            self.assertEqual(provider["base_url"], "http://127.0.0.1:18432/v1")
+            self.assertEqual(provider["wire_api"], "responses")
+            self.assertIs(provider["requires_openai_auth"], False)
         else:
-            master.unlink(missing_ok=True)
-        (self.home / "calls").unlink(missing_ok=True)
+            self.assertEqual(url, "http://127.0.0.1:11434/v1")
+            self.assertEqual(args[:5], ["--oss", "--local-provider", "ollama", "-m", tag])
+        return args
 
     def test_launch_and_reuse(self):
-        for command, tag in (("codex-muse", MUSE), ("codex-flint", FLINT)):
+        for command, tag, effort in (("codex-muse", MUSE, "high"), ("codex-flint", FLINT, None)):
             result = self.fish(f"{command} --no-alt-screen 'a b *' ''")
-            self.assertEqual(result.returncode, 23, result.stderr)
-            cwd, url, no_proxy, args = json.loads(result.stdout)
-            self.assertEqual(cwd, str(self.cwd))
-            self.assertEqual(url, "http://127.0.0.1:11434/v1")
-            self.assertIn("127.0.0.1", no_proxy.split(","))
-            self.assertEqual(args[:5], ["--oss", "--local-provider", "ollama", "-m", tag])
+            args = self.assert_launch(result, tag, effort)
             self.assertEqual(args[-3:], ["--no-alt-screen", "a b *", ""])
-            self.assertIn("workspace-write", args)
-            self.assertIn("on-request", args)
-            self.assertIn('approvals_reviewer="user"', args)
-            self.assertNotIn("--profile", args)
-            effort = [a for a in args if a.startswith("model_reasoning_effort=")]
-            self.assertEqual(effort, ['model_reasoning_effort="high"'] if tag == MUSE else [])
-        self.assertEqual(sum("-fNM" in a for a in self.calls("ssh")), 1)
+        self.assertEqual(self.tunnel_starts(), 1)
 
     def test_muse_xhigh_and_literal_options(self):
         result = self.fish("codex-muse --xhigh -- '--profile=deep'")
-        self.assertEqual(result.returncode, 23, result.stderr)
-        args = self.calls("codex")[0]
-        self.assertIn('model_reasoning_effort="xhigh"', args)
+        args = self.assert_launch(result, MUSE, "xhigh")
         self.assertNotIn("--xhigh", args)
         self.assertEqual(args[-2:], ["--", "--profile=deep"])
 
     def test_conflicting_overrides_stop_before_connection(self):
-        for args in ("--profile deep", "exec -mother", "--cloud", "--remote=ws://other",
-                     "-a never", "--yolo", "--approve-for-me", "--sandbox=danger-full-access",
-                     "-c 'model_providers.ollama.base_url = \"http://other\"'",
-                     "--config=approvals_reviewer=auto_review"):
-            with self.subTest(args=args):
-                result = self.fish(f"codex-flint {args}")
-                self.assertEqual(result.returncode, 2, result.stderr)
-        self.assertFalse((self.home / "calls").exists())
+        for command, cases in (
+            ("codex-flint", (
+                "--profile deep", "exec -mother", "--cloud", "--remote=ws://other",
+                "-a never", "--yolo", "--approve-for-me", "--sandbox=danger-full-access",
+                "-c 'model_providers.ollama.base_url = \"http://other\"'",
+                "--config=approvals_reviewer=auto_review",
+            )),
+            ("codex-muse", (
+                "--bf16 --nvfp4", "--nvfp4 --bf16", "--bf16 --bf16",
+                "--xhigh --xhigh", "--nvfp4 --xhigh --nvfp4",
+                "--nvfp4 --oss", "--bf16 --local-provider ollama",
+                "--nvfp4 -c 'model_provider=other'", "--nvfp4 exec --effort low",
+                "--nvfp4 -c 'permissions.x={}'", "--nvfp4 -c 'sandbox_workspace_write.network_access=true'",
+                "--nvfp4 --config=approval_policy=never", "--bf16 --add-dir /",
+                "--bf16 --dangerously-bypass-hook-trust",
+            )),
+        ):
+            for args in cases:
+                with self.subTest(command=command, args=args):
+                    self.reset_tunnel_and_calls()
+                    result = self.fish(f"{command} {args}")
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    self.assertFalse((self.home / "calls").exists())
 
     def test_failed_ssh_preserves_status(self):
         result = self.fish("codex-flint", SSH_FAIL="1")
@@ -195,16 +227,28 @@ class DgxLocalTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(f"~/.config/fish/conf.d/{LAUNCHER.name}" in result.stdout, context == "local")
 
-    def test_stale_socket_is_recovered_once_under_contention(self):
-        sock = self.home / "codex-dgx-local.sock"
-        with socket.socket(socket.AF_UNIX) as stale:
-            stale.bind(str(sock))
-        with ThreadPoolExecutor(max_workers=3) as pool:
-            results = list(pool.map(self.fish, ["dgx-connect"] * 3))
-        for result in results:
-            self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertFalse(sock.exists())  # The stub records its master in a separate file.
-        self.assertEqual(sum("-fNM" in args for args in self.calls("ssh")), 1)
+    def test_stale_socket_is_preserved_until_port_free_then_recovered_once(self):
+        for port, filename, command, status, clients in (
+            ("11434", "codex-dgx-local.sock", "dgx-connect", 0, 3),
+            ("18432", "codex-dgx-nvfp4.sock", "codex-muse --nvfp4", 23, 2),
+        ):
+            with self.subTest(port=port):
+                self.reset_tunnel_and_calls()
+                sock = self.home / filename
+                with socket.socket(socket.AF_UNIX) as stale:
+                    stale.bind(str(sock))
+                result = self.fish(command, OWNER="84123")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(port, result.stderr)
+                self.assertTrue(sock.is_socket())
+                self.assertTrue(all("check" in a for a in self.calls("ssh")))
+
+                with ThreadPoolExecutor(max_workers=clients) as pool:
+                    results = list(pool.map(self.fish, [command] * clients))
+                for result in results:
+                    self.assertEqual(result.returncode, status, result.stderr)
+                self.assertFalse(sock.exists())  # The stub tracks its master separately.
+                self.assertEqual(self.tunnel_starts(), 1)
 
     def test_live_unrecognized_socket_is_preserved(self):
         sock = self.home / "codex-dgx-local.sock"
@@ -226,7 +270,7 @@ class DgxLocalTests(unittest.TestCase):
         self.assertFalse((self.home / "calls").exists())
 
     def test_api_failure_leaves_existing_master_running(self):
-        self.reset_tunnel_and_calls(connected=True)
+        self.reset_tunnel_and_calls(master="master")
         result = self.fish("dgx-connect", CURL_FAIL="version")
         self.assertEqual(result.returncode, 28)
         self.assertTrue((self.home / "master").exists())
@@ -240,16 +284,6 @@ class DgxLocalTests(unittest.TestCase):
         self.assertTrue(sock.exists())
         self.assertFalse((self.home / "calls").exists())
 
-    def test_occupied_port_blocks_stale_cleanup(self):
-        sock = self.home / "codex-dgx-local.sock"
-        with socket.socket(socket.AF_UNIX) as stale:
-            stale.bind(str(sock))
-        result = self.fish("dgx-connect", OWNER="84123")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("11434", result.stderr)
-        self.assertTrue(sock.is_socket())
-        self.assertTrue(all("check" in a for a in self.calls("ssh")))
-
     def test_models_disconnect_and_reconnect(self):
         result = self.fish("dgx-models")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -257,7 +291,7 @@ class DgxLocalTests(unittest.TestCase):
         self.assertEqual(self.fish("dgx-disconnect").returncode, 0)
         self.assertFalse((self.home / "master").exists())
         self.assertEqual(self.fish("dgx-connect").returncode, 0)
-        self.assertEqual(sum("-fNM" in a for a in self.calls("ssh")), 2)
+        self.assertEqual(self.tunnel_starts(), 2)
         self.assertEqual(sum("exit" in a for a in self.calls("ssh")), 1)
 
     def test_unmanaged_forward_is_never_used_or_closed(self):
@@ -269,10 +303,17 @@ class DgxLocalTests(unittest.TestCase):
         self.assertFalse(self.calls("curl") or self.calls("codex"))
 
     def test_master_without_its_listener_is_not_trusted(self):
-        (self.home / "master").touch()
-        result = self.fish("codex-muse", OWNER="41230")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(self.calls("curl") or self.calls("codex"))
+        for port, master, command in (
+            ("11434", "master", "codex-muse"),
+            ("18432", "nv-master", "codex-muse --nvfp4"),
+        ):
+            with self.subTest(port=port):
+                self.reset_tunnel_and_calls(master=master)
+                result = self.fish(command, OWNER="41230")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(self.calls("curl") or self.calls("codex"))
+                self.assertIn(port, result.stderr)
+                self.assertTrue(all("check" in a for a in self.calls("ssh")))
 
     def test_failures_stop_before_codex(self):
         both_endpoints = ["version", "tags"]
@@ -289,7 +330,7 @@ class DgxLocalTests(unittest.TestCase):
         ):
             with self.subTest(failure=failure):
                 # API errors start with a known tunnel. Only the listener failure needs a cold start.
-                self.reset_tunnel_and_calls(connected=bool(endpoints))
+                self.reset_tunnel_and_calls(master="master" if endpoints else None)
                 result = self.fish("codex-muse", **failure)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(diagnostic, result.stderr)
@@ -322,84 +363,48 @@ class DgxLocalTests(unittest.TestCase):
         ):
             with self.subTest(flags=flags):
                 self.reset_tunnel_and_calls()
-                (self.home / "released").unlink(missing_ok=True)
                 result = self.fish(f"codex-muse {flags} --no-alt-screen -- '--bf16' 'a b *' ''",
                                    OLLAMA_HOST="wrong", OPENAI_API_KEY="dummy", CODEX_API_KEY="dummy")
-                self.assertEqual(result.returncode, 23, result.stderr)
-                cwd, url, no_proxy, args = json.loads(result.stdout)
-                self.assertEqual(cwd, str(self.cwd))
+                args = self.assert_launch(result, tag, effort)
                 self.assertTrue((self.home / "released").exists())
-                self.assertIn("127.0.0.1", no_proxy.split(","))
-                self.assertEqual(args[args.index("-m")+1], tag)
-                self.assertIn(f'model_reasoning_effort="{effort}"', args)
-                self.assertIn("workspace-write", args)
-                self.assertIn("on-request", args)
-                self.assertIn('approvals_reviewer="user"', args)
                 self.assertEqual(args[-5:], ["--no-alt-screen", "--", "--bf16", "a b *", ""])
-                if tag == "glimmer":
-                    self.assertIsNone(url)
-                    self.assertFalse(self.calls("curl"))
-                    self.assertNotIn("--oss", args)
-                    self.assertIn('model_provider="dgx_muse"', args)
-                    provider, = [a for a in args if a.startswith("model_providers.dgx_muse=")]
-                    self.assertIn('base_url="http://127.0.0.1:18432/v1"', provider)
-                    self.assertIn('wire_api="responses"', provider)
-                    self.assertIn('requires_openai_auth=false', provider)
-                else:
-                    self.assertIn("--oss", args)
+                if tag == BF16:
                     self.assertEqual(len(self.calls("curl")), 2)
-
-    def test_ambiguous_or_unsafe_selection_before_ssh(self):
-        for flags in ("--bf16 --nvfp4", "--nvfp4 --bf16", "--bf16 --bf16",
-                      "--xhigh --xhigh", "--nvfp4 --xhigh --nvfp4",
-                      "--nvfp4 --oss", "--bf16 --local-provider ollama",
-                      "--nvfp4 -c 'model_provider=other'", "--nvfp4 -c 'permissions.x={}'",
-                      "--nvfp4 -c 'sandbox_workspace_write.network_access=true'",
-                      "--nvfp4 --config=approval_policy=never", "--bf16 --add-dir /",
-                      "--nvfp4 exec --effort low", "--bf16 --dangerously-bypass-hook-trust"):
-            with self.subTest(flags=flags):
-                self.assertEqual(self.fish("codex-muse " + flags).returncode, 2)
-        self.assertFalse((self.home / "calls").exists())
 
     def test_failed_reservation_does_not_launch_or_fall_back(self):
         for mode in ("--bf16", "--nvfp4"):
-            result = self.fish("codex-muse " + mode, LEASE_FAIL="1")
-            self.assertEqual(result.returncode, 127, result.stderr)
-            self.assertFalse(self.calls("codex") or self.calls("curl"))
+            with self.subTest(mode=mode):
+                self.reset_tunnel_and_calls()
+                result = self.fish("codex-muse " + mode, LEASE_FAIL="1")
+                self.assertEqual(result.returncode, 127, result.stderr)
+                self.assertFalse(self.calls("codex") or self.calls("curl"))
+        self.reset_tunnel_and_calls()
         result = self.fish("codex-muse --bf16", TAGS=json.dumps({"models": [{"name": MUSE}]}))
         self.assertNotEqual(result.returncode, 0)
         self.assertIn(BF16, result.stderr)
         self.assertFalse(self.calls("codex"))
         self.assertTrue((self.home / "released").exists())
 
-    def test_nvfp4_recovery_and_independent_disconnect(self):
-        sock = self.home / "codex-dgx-nvfp4.sock"
-        with socket.socket(socket.AF_UNIX) as stale:
-            stale.bind(str(sock))
-        result = self.fish("codex-muse --nvfp4", OWNER="84123")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("18432", result.stderr)
-        self.assertTrue(sock.is_socket())
-        self.assertTrue(all("check" in a for a in self.calls("ssh")))
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            results = list(pool.map(self.fish, ["codex-muse --nvfp4"] * 2))
-        for result in results:
-            self.assertEqual(result.returncode, 23, result.stderr)
-        self.assertEqual(sum("-fNM" in a for a in self.calls("ssh")), 1)
-        self.assertFalse(sock.exists())
+    def test_nvfp4_disconnect_leaves_ollama_connected(self):
+        self.assertEqual(self.fish("codex-muse --nvfp4").returncode, 23)
         self.assertEqual(self.fish("dgx-connect").returncode, 0)
+        self.assertTrue((self.home / "nv-master").exists())
+        self.assertTrue((self.home / "master").exists())
         self.assertEqual(self.fish("dgx-disconnect --nvfp4").returncode, 0)
         self.assertFalse((self.home / "nv-master").exists())
         self.assertTrue((self.home / "master").exists())
         self.assertFalse(any("dgx-muse stop" in a[-1] for a in self.calls("ssh")))
 
-    def test_nvfp4_wrong_master_and_dropped_forward(self):
-        (self.home / "nv-master").touch()
-        for opts in ({"OWNER": "41230"}, {"DROP_READY": "1"}):
-            result = self.fish("codex-muse --nvfp4", **opts)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("18432", result.stderr)
-            self.assertFalse(self.calls("codex") or self.calls("curl"))
+    def test_lost_forward_after_reservation_never_reconnects(self):
+        for mode, port, master in (("--bf16", "11434", None), ("--nvfp4", "18432", "nv-master")):
+            with self.subTest(mode=mode, port=port):
+                self.reset_tunnel_and_calls(master=master)
+                result = self.fish("codex-muse " + mode, DROP_READY="1")
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(port, result.stderr)
+                self.assertTrue((self.home / "released").exists())
+                self.assertEqual(self.tunnel_starts(), 0 if master else 1)
+                self.assertFalse(self.calls("codex") or self.calls("curl"))
 
     def test_lease_loss_aborts_codex_and_recovery_rechecks_state(self):
         result = self.fish("codex-muse --nvfp4", BREAK_LEASE="1")
@@ -426,9 +431,3 @@ class DgxLocalTests(unittest.TestCase):
         result = self.fish('codex-flint exec --effort low')
         self.assertEqual(result.returncode, 23, result.stderr)
         self.assertEqual(self.calls("codex")[0][-3:], ["exec", "--effort", "low"])
-
-    def test_bf16_never_reconnects_under_a_lost_lease(self):
-        result = self.fish("codex-muse --bf16", DROP_READY="1")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(sum("-fNM" in args for args in self.calls("ssh")), 1)
-        self.assertFalse(self.calls("codex") or self.calls("curl"))
