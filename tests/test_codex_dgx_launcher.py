@@ -17,7 +17,7 @@ class CodexDgxLauncherTests(unittest.TestCase):
                 "-ic",
                 f'source "{launcher}"; or exit 1; '
                 'if abbr --query codex-dgx; exit 2; end; '
-                'functions --query codex-muse codex-flint dgx-connect dgx-disconnect dgx-models dgx-status',
+                'functions --query codex-muse codex-flint dgx-connect dgx-disconnect dgx-models dgx-status dgx-muse-stop',
             ],
             capture_output=True,
             text=True,
