@@ -50,37 +50,64 @@ Application order is ordinary payloads, base config, selected profiles, then AGE
 
 Run these commands in the local project directory with OpenSSH, Linux `ss`, `flock`, GNU coreutils, Python 3, `curl`, `jq`, and Codex CLI available.
 Keep the destination, identity, and `LocalForward 11434 127.0.0.1:11434` for `spark-ollama-codex` in the local SSH config.
-Reserve `$XDG_RUNTIME_DIR/codex-dgx-local.sock` and its `.lock` file for these functions.
+Keep `dgx` free of static forwards. The NVFP4 launcher adds its own IPv4 loopback forward on port 18432.
+Reserve `$XDG_RUNTIME_DIR/codex-dgx-local.sock` (11434), `codex-dgx-nvfp4.sock` (18432) and their `.lock` files for these functions.
 If the variable is empty or unset, fish uses `/run/user/(id -u)`.
 The runtime directory must be an absolute path to a private directory owned by the current user (mode 0700).
 When upgrading with a running tunnel at `~/.ssh/codex-dgx-local.sock`, finish active sessions and run `dgx-disconnect` in the old shell before switching to a new shell.
+
+### Model selection
+
+| Local command | Inference on the DGX |
+|---|---|
+| `codex-muse` | Ollama `muse-glimmer-1.5:30b` (INT4), high |
+| `codex-muse --bf16` | Ollama `muse-glimmer-1.5:30b-gguf-bf16`, high |
+| `codex-muse --nvfp4` | vLLM `glimmer` (NVFP4 with DFlash-2), high |
+| `codex-flint` | Ollama `flint-1.1:40b-a2b-q4_K_M` |
+
+Add `--xhigh` once to any Muse selection. Put the selection and effort first, in either order.
+Use `--` for a literal prompt starting with an option.
+The launchers keep the local working directory, workspace writes and on-request human review.
+Use ordinary `codex` to choose a different provider, model, profile or approval policy.
+A failed selection stops the launch.
 
 ```fish
 dgx-connect
 dgx-models
 codex-muse 'Inspect the Julia project without editing it'
-codex-muse --xhigh
-codex-flint
+codex-muse --xhigh --bf16
+# After all BF16 clients exit
+dgx-muse-stop --bf16
+codex-muse --nvfp4 --xhigh
 dgx-status
+# After all NVFP4 clients exit
+dgx-muse-stop --nvfp4
+dgx-disconnect --nvfp4
 dgx-disconnect
 ```
 
-The launchers and `dgx-models` open the tunnel as needed and check the SSH master against the listener PID.
-If port 11434 is occupied, check `ss -ltnp 'sport = :11434'` and close a manual forward from its original terminal before retrying.
-Concurrent launches serialize tunnel setup.
-On the next launch or `dgx-connect`, a free port and a refused connection to the same user-owned Unix socket allow automatic removal and reconnection.
-An unrecognized listener, symlink or regular file at the socket path stops setup.
-An Ollama timeout leaves the SSH master running.
-After VPN recovery, retry `dgx-connect` once the previous master exits.
-Use `dgx-disconnect` for an optional manual shutdown after all local sessions exit.
-Only `dgx-status` uses the regular `dgx` alias to run remote diagnostics.
+### Sessions and recovery
 
-The launchers check the exact installed tag before starting Codex with workspace writes and on-request human review.
+Install the DGX host overlay's `~/.local/bin/dgx-muse` on the remote host before using BF16 or NVFP4.
+INT4 and Flint work without the helper. When present, it checks memory before a cold INT4 load.
+`dgx-connect` and `dgx-models` cover Ollama only. The launchers check the exact Ollama tag.
 Keep installed models stable during startup because [Codex 0.180.0](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/ollama/src/lib.rs) can pull a model if its own later check reports it missing.
-Use ordinary `codex` for a different provider, model, profile or approval policy.
-Muse requests `high` by default and accepts `--xhigh` as its first argument.
-The CLI sends `reasoning.effort` through the Responses API, and [Ollama maps it using model metadata](https://docs.ollama.com/api/openai-compatibility#responses-api).
+[Ollama maps reasoning effort using model metadata](https://docs.ollama.com/api/openai-compatibility#responses-api).
 Check the installed model's `thinking` field with [`/api/show`](https://docs.ollama.com/capabilities/thinking) before relying on a specific level.
+
+NVFP4 uses a process-local [Responses provider](https://learn.chatgpt.com/docs/config-file/config-advanced) at `http://127.0.0.1:18432/v1` without OpenAI authentication or built-in web search.
+The first launch takes several minutes. Later sessions reuse the same server and share a single inference slot.
+`dgx-status` checks the DGX without starting inference.
+Exit every managed session for the current model, explicitly stop it, then select the other model.
+`dgx-muse-stop` refuses a busy model. It unloads just the BF16 tag or stops just the verified NVFP4 container.
+Direct API clients do not hold these locks. Check other clients before stopping.
+
+Disconnecting closes just the selected SSH tunnel. It leaves the server and loaded models in place.
+A lost reservation terminates the managed client. Check `dgx-status` and start a new session after reconnecting.
+The launchers serialize setup per tunnel and match the listener PID against the SSH master.
+For an occupied port, check `ss -ltnp` and close a manual forward from its original terminal.
+Once the old master exits and its port is free, the next connection can remove a refused, user-owned socket.
+An unrecognized listener, symlink or regular file stops setup. An Ollama timeout leaves its master running.
 
 ## Working Agreements and references
 
